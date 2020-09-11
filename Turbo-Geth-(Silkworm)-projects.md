@@ -71,7 +71,7 @@ We trying using evm one before, but there was a large overhead because of the in
 To achieve acceptable performance of `eth_getLogs` JSON RPC calls.
 
 If we make the index of logs "precise", meaning that:
-1. the "value" in the index is not just `block number`, but ``{block_num; tx_index; log_index}`
+1. the "value" in the index is not just `block number`, but `{block_num; tx_index; log_index}`
 2. index does not have false positives or false negatives
 
 then we can remove most of the information from the stored receipts/log, i.e. remove all the address and topic fields, and only leave data fields. Or perhaps we can just attach that data field to the index entry.
