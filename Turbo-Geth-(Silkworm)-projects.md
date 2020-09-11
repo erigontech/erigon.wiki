@@ -1,5 +1,3 @@
-# Turbo-geth (Silkworm) projects
-
 ## Header and Block downloading
 
 Turbo-geth currently using the machinery for downloading headers and blocks that it has inherited from go-ethereum (It does not download receipts and always regenerates them itself at the moment). This machinery consists of `downloader`, `block_fetcher`, and `filter`, and it has been built for serving the sync mode where all the sync stages are happening concurrently. In order to get to the alpha release quicker, we "hacked" this machinery and plugged it into the beginning of our "staged" sync. But there is an architectural impendance there, and the `downloader/block_fetcher/filter` combo looks like an overkill for the staged sync. Therefore, we are replacing this machinery with a more straightforward, less concurrent one, with hopefully better documentation in the end. You can get some ideas from this document: https://github.com/ledgerwatch/turbo-geth/blob/master/docs/programmers_guide/header_download.md. There are a few functional differences of this new machinery from the existing one:
@@ -35,6 +33,8 @@ As mentioned before, the current idea is to make the interface asynchronous, ins
 4. Please send me the state of smart contract with address A after block hash X or any of its ancestors (whatever is available)
 
 The stream `Core => Engine` would need another message type to send the state of a smart contract to the `Engine`. It may be the the state of the requested smart contract is not available for the block hash X, but it is available for some ancestors. In that case, the Core would send the latest state it has, the `Engine` would be able to verify the header following that state, report it to the Core and ask for the state after the next block. The protocol quickly becomes quite tricky, and we'll need to spend some time to create a minimal interface to deal with the complexity. One observation from this initial design is that AuRa is much harder to implement than Clique.
+
+A more fundamental problem with supporting AuRa is that it assumes that the header verification and the state transitions are happening in lock-step, which goes against the staged sync as optimisation. It would be possible to support AuRa in turbo-geth, but it will require running staged sync cycles for every block, and this will destroy the performance of the staged sync completely.
 
 **DRI** Eugene
 
