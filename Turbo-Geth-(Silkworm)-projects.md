@@ -103,3 +103,4 @@ We would like to not just fix it, but make the transaction persistence more powe
 ## Python library to work with data gather by turbo-geth and retrace transactions using Silkworm components
 Python is a very popular tool for researchers. We would like to create a python library that would connect to the `Core` or turbo-geth via gRPC to be able to explore the data, and re-trace transactions from the past (and this is where we would need Silkworm's execution component. In a way, this is an alternative to JSON RPC, which provides a more convinient intergration and perhaps better performance.
 
+**DRI** Tullio
