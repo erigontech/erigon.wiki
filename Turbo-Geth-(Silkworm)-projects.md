@@ -63,7 +63,7 @@ We are already using Bitcoin's library for working with ECDSA signatures, and pa
 **DRI** Andrea
 
 ## Transaction replay stage in C++ (using evm one)
-We trying using evm one before, but there was a large overhead because of the interfacing between Go and native code. The new component wraps evm one into the extra logic that implements intra-block-state with rules for cross-contract invocations, self-destructing, refunds.
+We tried using evm one before, but there was a large overhead because of the interfacing between Go and native code. The new component wraps evm one into the extra logic that implements intra-block-state with rules for cross-contract invocations, self-destructing, refunds.
 
 **DRI** Andrey, Greg
 
