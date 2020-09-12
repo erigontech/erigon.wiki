@@ -57,6 +57,8 @@ To be able to run Core in the cloud and RPC daemon or other access program "loca
 ## Separation of the Sentry component
 Sentry component will take over peer discovery and management, and will have a simple interface with the Core.
 
+![](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/arch2.png)
+
 ## Recovering senders from tx signatures in C++
 We are already using Bitcoin's library for working with ECDSA signatures, and paying some penalty for interfacing with it from Go. New component is being developed to perform bulk recovery from C++.
 
