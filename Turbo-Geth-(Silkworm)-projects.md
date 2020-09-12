@@ -83,6 +83,13 @@ If we end up having an index with embedded data fields, which is smaller than th
 **DRI** Alexey S
 
 ## Static analysis of EVM byte code to derive CFG, prove static jumps, and static state access
+Use a type of sound static analysis, called "Abstract Interpretation" to analyse the byte codes of smart contracts that are deployed on Ethereum mainnet. First step is to produce Control Flow Graph, identifying with "precision" possible destination for each jump in the EVM programs. When the analysis cannot predict the destination of the jump, we call it "imprecision"
+
+![](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/cfg1.png)
+
+The hypothesis is that majority of the deployed contracts are either not worth analysing (they are products of bad compilation or simply EVM hacks without the purpose of being used in any apps), or can be analysed precisely.
+
+There are currently two possible application of this analysis. First - providing a much simpler code chunking scheme for code merkelisation, without the need of including any metadata into the merkle trees. Second - detecting contracts that only admit Static State Access (the locations of the state items accessed in the transactions to this contract can be predicted only from the transactions' inputs). This, in turn, can allow further optimisations for transaction replay stage.
 
 **DRI** Suhabe
 
