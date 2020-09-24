@@ -115,3 +115,19 @@ We would like to not just fix it, but make the transaction persistence more powe
 Python is a very popular tool for researchers. We would like to create a python library that would connect to the `Core` or turbo-geth via gRPC to be able to explore the data, and re-trace transactions from the past (and this is where we would need Silkworm's execution component. In a way, this is an alternative to JSON RPC, which provides a more convinient intergration and perhaps better performance.
 
 **DRI** Tullio
+
+## Participate in fuzzing along with other mainnet clients
+
+To make sure that we support the same apis and to find issues in both p2p, consensus and RPC components.
+
+**DRI** Igor
+
+## Prepare the codebase to audit
+
+* Clean up the code we don't use
+
+* Move additional utilities to separate repository
+
+* Get rid of geth's account management code (deprecated anyway)
+
+**DRI** Igor
