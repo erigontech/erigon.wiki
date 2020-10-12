@@ -6,10 +6,10 @@ In LMDB, data can be deleted in two main ways:
 
 **Removing an entire table** (DBI) is a simpler operation than deleting keys from a cursor, because it does not require any rebalancing. Any table always starts with its own root page, and pages are never shared between tables. Therefore, removing an entire table requires finding all the pages that belong to that table.
 
-As we see from above, both ways may produce new empty pages. These empty pages are usually in middle of the database file, and we would like to fill them up with the new data, to prevent the database file from growing too fast.
+As we see from above, both ways may produce new empty pages. These empty pages are usually in middle of the database file, and we would like to fill them up (later) with the new data, to prevent the database file from growing too fast.
 
 Since any changes to the database can only occur as a result of a writeable transaction, a transaction object should have some transient data structures to keep the list of pages this transaction emptied. At the time of the transaction commit, these structures are converted into persistent form inside the database.
-There are two transient data structure each transaction object has to keep the list of the emptied page IDs:
+There are two transient data structures in which a transaction object keeps the IDs of emptied pages:
 1. `MDB_IDL mt_free_pgs;` Type `MDB_IDL` stands for "ID list", and it is a pointer for a list of 8-byte Page IDs, starting with the length of the list at the index 0. Therefore, you can often see `txn->mt_free_pgs[0]` as the expression to take the length of the page ID list. This list is pre-allocated to certain size, and therefore, if something needs to be added, such list sometimes needs to be reallocated and moved.
 2. `MDB_page *mt_loose_pgs;` Type `MDB_page` is the structure describing page header. At the beginning of any page, there is a space for either page number of a pointer to another page header. Therefore, `mt_loose_pgs` is the head of a linked list of page headers, which is convenient for adding and remove pages one by one.
 
