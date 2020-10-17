@@ -25,7 +25,7 @@ At the transaction commit, both structures `mt_free_pgs` and `mt_loose_pgs` are 
 ## Old pages state in the environment object
 Environment object has a field `MDB_pgstate me_pgstate;`, which is a structure consisting on two elements. These two elements are "aliased" (using `#define` directive) to the name `me_pghead` and `me_pglast` accordingly.
 
-The first element, `me_pghead` is a pointer to the list of page IDs. These are the IDs of pages that can re-used by the current transaction, if required. Page IDs get into the `me_pghead` list by being read from the beginning of the freelist table `FREE_DBI`. You may remember that the keys in the freelist tables are transaction IDs, or in other words, version numbers, indicating "when" certain page IDs became part of the freelist.
+The first element, `me_pghead` is a pointer to the list of page IDs. These are the IDs of pages that can be re-used by the current transaction, if required. Page IDs get into the `me_pghead` list by being read from the beginning of the freelist table `FREE_DBI`. You may remember that the keys in the freelist tables are transaction IDs, or in other words, version numbers, indicating "when" certain page IDs became part of the freelist.
 
 The second element, `me_pglast`, is a number representing the version number (transaction ID), whose freelist entry was read from the `FREE_DBI` table last, and that entry is now added to the `me_pghead` list.
 
