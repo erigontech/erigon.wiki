@@ -1,4 +1,4 @@
-## How modifying the data gives rise to freelist (in transaction objects)
+## How modifying the data gives rise to freelist
 LMDB supports Multi Version Concurrency Control (MVCC), which is a feature that allows readers of the database "lock in" a view of the database and that that view be "frozen", undisturbed until the reader disconnects. By reader here we understand any transaction (read-only or writable). There is a limitation on how many readers may simultaneously connect, but once allowed to connect, the reader can view the "frozen" image of the database for a long as required. Maintenance of this property puts constraints on how modification of data can be performed. In particular, all modification of data by writeable transactions need to be done using "copy on write" pattern.
 For example, lets imagine this state of the database before modifying an element with value **v5**:
 ![](https://ledgerwatch.github.io/freelist_1.png)
@@ -8,7 +8,14 @@ To ensure that any reader that is currently looking at the database via the *roo
 
 As shown on the picture, this modification will require allocation of four pages (either by increasing the file size, or by recycling previously freed space): `H`, `G`, `I`, `J`, and three pages `A`, `C`, `F` will be marked as potentially recyclable.
 
+The list of these potentially recyclable pages is called freelist. Most of the pages added to the freelist during modifications, cannot be recycled while the writeable transaction is in flight. This is because any readers connecting before the writable transaction commits, will still see the *root* and all the pages reachable from it. This is similar to the problem garbage collector faces when determining unreachable objects. Starting points of reachability analysis for a garbage collector are global variable and stack of active threads. Similarly, the starting point for the MVCC reachability analysis are the *root* pointer (only one global variable) and the root pointers grabbed by any active readers:
+![](https://ledgerwatch.github.io/freelist_3.png)
+
 ## How deleting the data gives rise to freelist (in transaction objects)
+Deleting is a type of modification and all said before about modifications apply here. With deletions, however, there is one more interesting case - pages that were allocated during the transaction (for modification) but then subsequently freed by deletions. For example, if, after modification shown above, we decided to delete record with values **v9** and **v6**, we would end up with an empty page. But this is the page we have previously allocated, and it is not reachable from the *root* page pointer, therefore it can be reused straight away. Such pages are called "loose pages":
+![](https://ledgerwatch.github.io/freelist_4.png)
+
+In the description below, there is a distinction between emptied pages that cannot be recycled yet, and loose pages. There are stored in the different data structures.
 
 In LMDB, data can be deleted in two main ways:
 1. **deleting keys from a cursor**
