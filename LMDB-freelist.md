@@ -1,3 +1,8 @@
+## How modifying the data gives rise to freelist (in transaction objects)
+LMDB supports Multi Version Concurrency Control (MVCC), which is a feature that allows readers of the database "lock in" a view of the database and that that view be "frozen", undisturbed until the reader disconnects. By reader here we understand any transaction (read-only or writable). There is a limitation on how many readers may simultaneously connect, but once allowed to connect, the reader can view the "frozen" image of the database for a long as required. Maintenance of this property puts constraints on how modification of data can be performed. In particular, all modification of data by writeable transactions need to be done using "copy on write" pattern.
+For example, lets imagine this state of the database before modifying an element with value **v5**:
+
+
 ## How deleting the data gives rise to freelist (in transaction objects)
 
 In LMDB, data can be deleted in two main ways:
