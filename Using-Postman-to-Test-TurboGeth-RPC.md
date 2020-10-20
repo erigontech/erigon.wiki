@@ -1,16 +1,20 @@
 ## Introduction
 
-In this article, we will provide instructions for using [the PostMan](https://www.postman.com/) software to test TurboGeth's RPC interfaces. We begin with a short set of instructions for how to get started, then we explain a few thoughts on why we wanted to use Postman, and finally we list a few other things we can do with the Postman collection file.
+In this article, we provide instructions for using [the PostMan](https://www.postman.com/) to test TurboGeth's RPC interfaces. We begin with a short set of instructions for how to get started, then we explain a few thoughts on why we wanted to use Postman, and finally we list a few other things we can do with the Postman collection file.
 
 ## Getting Started
 
-The following instructions require you to have the latest version of Postman downloaded and installed on your computer. You may find more information on installing Postman here.
-
-### Download Postman
+We assume you have the latest version of Postman downloaded and installed on your computer. You may have to create a user account on their website in order to download the software. You do not need to create or join a team.
 
 ### Import Testing Collection
 
+Once you have Postman installed and running click on the 'Import' button at the top left of the screen. This will open the Import dialog. From the `File` tab, click on the `Upload Files` button in the middle of the screen.
+
+Navigate to the folder `./cmd/rpcdaemon/testdata` and select the file `RPC_Testing.json`. Confirm the import and you should have a testing collection ready for your use.
+
 ### Create Global and Environment Variables
+
+
 
 ### Running Tests
 
