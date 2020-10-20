@@ -1,8 +1,10 @@
 ## Introduction
 
-In this article, we will provide instructions for using the PostMan software to run tests against TurboGeth's RPC interfaces. We begin with short instructions for how to get started, then try to explain some of the rationales of using Postman, then list a few other things we can do with the Postman collection file.
+In this article, we will provide instructions for using [the PostMan](https://www.postman.com/) software to test TurboGeth's RPC interfaces. We begin with a short set of instructions for how to get started, then we explain a few thoughts on why we wanted to use Postman, and finally we list a few other things we can do with the Postman collection file.
 
 ## Getting Started
+
+The following instructions require you to have the latest version of Postman downloaded and installed on your computer. You may find more information on installing Postman here.
 
 ### Download Postman
 
