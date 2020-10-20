@@ -4,9 +4,11 @@ In this article, we provide instructions for using [PostMan](https://www.postman
 
 ## Getting Started
 
-### Install Postman
+### Install Postman and TurboGeth
 
 In these instructions, we assume you have Postman installed and are logged in. You may have to create a user account on their website in order to download the software. You do not need to create or join a team.
+
+We also assume that you have a copy of the TurboGeth source code in a folder called `$TURBOGETH`.
 
 ### Import the RPC Testing Collection
 
