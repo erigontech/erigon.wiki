@@ -16,7 +16,7 @@ Once you have Postman running:
 
 - Click on the `Import` button at the top left of the screen. This will open the Import Dialog.
 - Click on the `File` tab and then the `Upload Files` button in the middle of the screen.
-- Navigate to the folder `$TURBOGETH/cmd/rpcdaemon/testdata`.
+- Navigate to the folder `$TURBOGETH/cmd/rpcdaemon/postman`.
 - Select the file `RPC_Testing.json` and confirm the import.
 - Click on the `Collections` subtab just below the main menu.
 
