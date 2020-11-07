@@ -60,7 +60,7 @@ Optionally, you may create a second environment (`Nethermind Testing`) and set t
 You are now ready to run the tests. To do that:
 
 - Start your TurboGeth node.
-- Start your TurboGeth RPC daemon with all apis enabled (`build/bin/rpcdaemon --http.api=eth,debug,net,web3,trace,db,shh,tg ...`)
+- Start your TurboGeth RPC daemon with all apis enabled (`build/bin/rpcdaemon --private.api.addr=localhost:9090 --http.api=eth,debug,net,web3,trace,db,shh,tg`)
 - Click on the `Runner` button at the top left of the Postman screen. This will open a new window called `Collection Runner`.
 - Select the `RPC_Testing` collection.
 - Select an environment (`TurboGeth Testing` for example).
