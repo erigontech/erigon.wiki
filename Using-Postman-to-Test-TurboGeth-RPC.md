@@ -30,7 +30,7 @@ In order for this to work, we need to create both `global` and `environmental` v
 
 #### Globals
 
-Near the top right of the screen is a small icon that looks like an eyeball and is labeled `Environment quick look`. Click on that icon and then `Edit` under the Globals section. You should be in the `Manage Environment` dialog.
+Near the top right of the screen is a small icon that looks like an eyeball and is labeled `Environment quick look`. Click on that icon and then `Edit` under the **Globals** section. You should be in the `Manage Environment` dialog.
 
 Add two variables (you may add more later):
 
@@ -43,7 +43,7 @@ Click on `Persist All` and then `Save`. Close the `Manage Environment` dialog.
 
 #### Environments
 
-Now we need to create a testing environment. Do this by clicking on the eyeball icon again. This time, click on the `Add` link next to the `Environment` section. Call your environment `TurboGeth Testing` and add this variable:
+Now we need to create a testing environment. Do this by clicking on the eyeball icon again. This time, click on the `Add` link next to the **Environment** section. Call your environment `TurboGeth Testing` and add this variable:
 
 | VARIABLE | INITIAL VALUE |
 |----------|---------------|
@@ -53,14 +53,16 @@ Now we need to create a testing environment. Do this by clicking on the eyeball 
 
 You should be ready to test. If not, please post an issue.
 
-Optionally, you may create a second environment (`Nethermind Testing`) and set the `HOST` variable to `{{NETHERMIND}}`. We leave that as an exercise.
+#### Testing Other Endpoints
+
+Optionally, you may create a second environment (`Nethermind Testing`) and set the `HOST` variable to `{{NETHERMIND}}`. This will allow you to test other endpoints. We leave that as an exercise.
 
 ### Running Tests
 
 You are now ready to run the tests. To do that:
 
 - Start your TurboGeth node.
-- Start your TurboGeth RPC daemon. (If you're testing all endpoints, start with everything enabled `build/bin/rpcdaemon --private.api.addr=localhost:9090 --http.api=eth,debug,net,web3,trace,db,shh,tg`.)
+- Start your TurboGeth RPC daemon. (If you're testing all endpoints, start with all namespaces enabled `build/bin/rpcdaemon --private.api.addr=localhost:9090 --http.api=eth,debug,net,web3,trace,db,shh,tg`.)
 - Click on the `Runner` button at the top left of the Postman screen. This will open a new window called `Collection Runner`.
 - Select the `RPC_Testing` collection.
 - Select an environment (`TurboGeth Testing` for example).
@@ -72,12 +74,12 @@ See the notes below for more information.
 
 ## Discussion
 
-We think Postman is a good choice to create, edit, test, and document any API including the TurboGeth RPC. The file created by Postman, the one you imported, is a full specification of the API including example usage, test cases, and text for each API endpoint that can be used to generate documentation using various tools such as Swagger. Additionally, Postman allows one to create a monitor that will watch your API. And finally, it works with your CI (continuous integration) with a tool call Newman (sp?).
+We think Postman is a good choice to create, edit, test, and document TurboGeth's RPC. The file created by Postman, `RPC_Testing.json`, is a full specification of the API including example usage, test cases, and text that may be used to generate documentation using various tools such as Swagger. Additionally, Postman allows one to create a automated monitors that watch your API. And finally, it works with your CI (continuous integration) with a tool call Newman (sp?).
 
 ## Notes:
 
-- The RPC_Testing file contains tests that are disabled by default. You may enable them by adding a Global variable called `TEST_ALL` and setting its value to `true`
-- Our tests hard code both the body of the test and the expected results. At some point in the future, we'd like to use test data files instead. This will allow us to run multiple different tests against the same API endpoint.
+- The RPC_Testing file contains tests that are disabled by default. You may enable them by adding a **Global** variable called `TEST_NOT_IMPLEMENTED` and/or `TEST_DEPRECATED` and setting their value to `true`.
+- Many of the tests hard code both the body of the test and the expected results. Eventually, we'd like to use parameterized test data files instead. This will allow us to run multiple different tests against the same API endpoints.
 - The tests run against the Ethereum main net and expect an Ethereum archive node to work (for example, some of the tests query historical account balances). Future version could be customized for non-archive nodes.
 
 ## Other Possible Uses for the Collection
@@ -86,3 +88,4 @@ We think Postman is a good choice to create, edit, test, and document any API in
 - Generate help documentation
 - Verify RPC interfaces
 - Use in CI (continuous integration) pipeline
+- Generate RPC APIs for other languages (such as C++)
