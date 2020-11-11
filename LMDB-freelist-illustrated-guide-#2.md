@@ -181,7 +181,7 @@ func generate6(_ ethdb.KV, tx ethdb.Tx) (bool, error) {
 	return true, nil
 }
 ```
-The difference between this one and the previous illustration is that `key` has `1000` values instead of three. This number of values does not fit in a single page, so this demonstrates what LMDB does in such cases:
+The difference between this one and the previous illustration is that `key1` has `1000` values instead of three. This number of values does not fit in a single page, so this demonstrates what LMDB does in such cases:
 
 ![vis7_0](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis7_0.png)
 
