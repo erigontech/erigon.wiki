@@ -38,7 +38,7 @@ func generate2(tx ethdb.Tx, entries int) error {
 ```
 This function takes parameter `entries`, which in this example is `2` to create two entries. And here is the result:
 
-![vis1_0](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis2_0.png)
+![vis2_0](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis2_0.png)
 
 The test code snippet above gives an impression that there is only DB transaction happening. You should note, however, that the code does not create table `t`, it starts using it (by making a cursor for it) assuming that it is already created. This table was created by some "convenience" wrappers and it was transaction with ID `1000001`. Transaction that is shown in the snippet is the one with ID `1000002`.
 
@@ -51,3 +51,25 @@ First of all, lets list all the pages that we can see (or not see) on the pictur
 We continue listing all the pages. Page 3 is the "root page" of the sub-database for the table `t`. This can be seen from the yellow box. To make illustrations more clear, we use yellow boxes to show pages belonging to `MAIN_DBI`, which is a sub-database storing collection of more sub-databases we call "tables". Pages for data and structure belonging to the tables are shown in brown (for branches) and green (for leaves). So page 3 is actually that green box with two entries in it. It belongs to the table `t`. And finally, page 4 is the yellow box containing the only entry inside `MAIN_DBI`. You can see that the yellow box is page 4 by looking at the "page pointer" `MAIN_DBI` coming from meta page.
 
 In this small example, neither `MAIN_DBI` nor table `t` are large enough to require any so-called "branch pages". All information fits into a single page, which here is 4096 (LMDB default). In the leaf page of the table `t`, one can see keys and values separated by colons.
+
+## 61 empty tables
+Test code snippet:
+```
+func generate3(_ ethdb.KV, tx ethdb.Tx) (bool, error) {
+	for i := 0; i < 61; i++ {
+		k := fmt.Sprintf("table_%05d", i)
+		if err := tx.(ethdb.BucketMigrator).CreateBucket(k); err != nil {
+			return false, err
+		}
+	}
+	return true, nil
+}
+```
+This code creates 61 empty tables within a single writeable transaction. Why 61? Because this is just enough not to fit on a single page, so that we can see how `MAIN_DBI` begins to have branch pages. Here is how it looks:
+
+![vis3_0](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis3_0.png)
+
+To keep illustrations small, we use some "folding" of repeated data, here shown as `...53 more records here...`. This will allows us to create examples that are large enough to have certain features (like branch pages), without overburdening the illustrations.
+
+Branch pages of the `MAIN_DBI` sub-database are shown as purple. We can see such a branch page which has ID 4 (it is on the `MAIN_DBI` "page pointer"). One may notice that there is no `FREE_DBI` sub-database here, because there are no freelists. There was just one single transaction (we did not need table `t` pre-created like before), and it could not have freed anything up, because it started with an empty database.
+ 
