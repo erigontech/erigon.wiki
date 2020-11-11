@@ -185,5 +185,6 @@ The difference between this one and the previous illustration is that `key1` has
 
 ![vis7_0](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis7_0.png)
 
-It creates a sub-database for every such key.
+It creates a sub-database for every such key. In this example, the sub-database for `key1` has one branch page and a few leaf nodes. It is important to note that sub-database are only creates when values for one key do not fit in a single page. In this sense, sub-database is similar to the overflow pages. However, the crucial difference is that, since every individual value cannot be more than 512 bytes long, LMDB does not require for any pages of such sub-databases to be laid out on the consecutive pages. This makes DupSort sub-databases "exempt" from the challenges with the freelists that very long values have (due to overflow pages).
+
 
