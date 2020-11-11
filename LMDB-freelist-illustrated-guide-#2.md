@@ -88,7 +88,7 @@ func generate2(tx ethdb.Tx, entries int) error {
 	return nil
 }
 ```
-But this time, we pass value 200 as `entries`. And here is the result:
+But this time, we pass value `200` as `entries`. And here is the result:
 
 ![vis4_0](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis4_0.png)
 
