@@ -1,0 +1,46 @@
+### How to regenerate illustrations
+Illustrations used in this guide are auto-generated from the actual LMDB databases created by some test code. Therefore, they reflect the behaviour of the actual LMDB code currently embedded into `turbo-geth` via `lmdb-go` repository here: https://github.com/ledgerwatch/lmdb-go. The illustrations can be reproduced by running. To understand which illustration is which, this guide will give its name, and will also show the test code that generates the database for each illustration.
+```
+make hack
+./build/bin/hack --action defrag
+```
+This creates the `.dot` and `.png` files in the current directory.
+
+## Empty database
+Test code does nothing:
+```
+func nothing(kv ethdb.KV, _ ethdb.Tx) (bool, error) {
+	return true, nil
+}
+```
+Here is what we see:
+
+![vis1_0](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis1_0.png)
+
+Each LMDB database has a meta page (actually it has two meta pages, but any reader or writer always chooses the one that was the last updated). Meta page has lots of interesting information, but the most important pieces for this guide are two "page pointers": `FREE_DBI` and `MAIN_DBI`. By page pointers here we mean a 64-bit page ID, which also happens to be the offset of that page in the `data.md` file, divided by the page size (4096 bytes). This means that the page with ID 0 has offset `0 * 4096 = 0` from the beginning of the file (this happens to be the first meta page), the page with ID 1 has offset 4096 (this is the second meta page), page with ID 2 has offset `2 * 4096 = 9192` and so on.
+
+**Q: How do readers and writers choose which of the two meta pages to use?** One of the fields within a meta page is the ID of the last transaction that has updated that meta page. Transactions with even IDs update the meta page 0, and transactions with odd IDs update the meta page 1. So readers and writers look at both meta pages and simply choose the one that has the higher transaction ID.
+
+## One table, two records in it
+Test code that generates it:
+```
+func generate2(tx ethdb.Tx, entries int) error {
+	c := tx.Cursor("t")
+	defer c.Close()
+	for i := 0; i < entries; i++ {
+		k := fmt.Sprintf("%05d", i)
+		if err := c.Append([]byte(k), []byte("very_short_value")); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+```
+This function takes parameter `entries`, which in this example is `2` to create two entries. And here is the result:
+
+![vis1_0](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis2_0.png)
+
+The test code snippet above gives an impression that there is only DB transaction happening. You should note, however, that the code does not create table `t`, it starts using it (by making a cursor for it) assuming that it is already created. This table was created by some "convenience" wrappers and it was transaction with ID `1000001`. Transaction that is shown in the snippet is the one with ID `1000002`.
+
+**Q: Why do transaction IDs in an empty database start with 1000001 and not with 1?** This is a recent change that we have made to our version of LMDB. We have noticed that the behaviour of LMDB regarding free space is dependent (surprisingly) on the numerical value of transaction ID, and the lower the ID, the more problematic behaviour becomes for large amount of free space (this will be explained later, because it is actually one of the main reasons this guide is being written in the first place). So a simple fix is just to start with a higher transaction ID, and value 1 million is round, so that people will notice straight away it is not random, and it is high enough that we should not see the problem we were seeing for the amount of free space up to 2Tb.
+
