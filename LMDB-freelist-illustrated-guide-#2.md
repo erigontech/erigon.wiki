@@ -157,5 +157,33 @@ The picture simply demonstrates a key with a single value (`key3`), a duplicated
 
 There is, however, one restriction about `DupSort` tables that make them relevant to our challenges with freelists and overflow pages. The size of any value associated with a key in such a table may not exceed 512 bytes. This means that for `DupSort` tables, overflow pages never occur. This might actually be the reason for introducing such restriction - overflow pages might have been too complicated to combine with large number of values for the same duplicated key, as shown in the next example.
 
+## One DupSort table, with a large number of values for one of the keys
+Test code:
+```
+func generate6(_ ethdb.KV, tx ethdb.Tx) (bool, error) {
+	c := tx.CursorDupSort("t")
+	defer c.Close()
+	for i := 0; i < 1000; i++ {
+		v := fmt.Sprintf("dupval_%05d", i)
+		if err := c.AppendDup([]byte("key1"), []byte(v)); err != nil {
+			return false, err
+		}
+	}
+	if err := c.AppendDup([]byte("key2"), []byte("value21")); err != nil {
+		return false, err
+	}
+	if err := c.AppendDup([]byte("key2"), []byte("value22")); err != nil {
+		return false, err
+	}
+	if err := c.AppendDup([]byte("key3"), []byte("value31")); err != nil {
+		return false, err
+	}
+	return true, nil
+}
+```
+The difference between this one and the previous illustration is that `key` has `1000` values instead of three. This number of values does not fit in a single page, so this demonstrates what LMDB does in such cases:
 
+![vis7_0](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis7_0.png)
+
+It creates a sub-database for every such key.
 
