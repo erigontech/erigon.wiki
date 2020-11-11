@@ -72,4 +72,28 @@ This code creates 61 empty tables within a single writeable transaction. Why 61?
 To keep illustrations small, we use some "folding" of repeated data, here shown as `...53 more records here...`. This will allows us to create examples that are large enough to have certain features (like branch pages), without overburdening the illustrations.
 
 Branch pages of the `MAIN_DBI` sub-database are shown as purple. We can see such a branch page which has ID 4 (it is on the `MAIN_DBI` "page pointer"). One may notice that there is no `FREE_DBI` sub-database here, because there are no freelists. There was just one single transaction (we did not need table `t` pre-created like before), and it could not have freed anything up, because it started with an empty database.
- 
+
+## One table with 200 entries
+It is the same code as we saw previously:
+```
+func generate2(tx ethdb.Tx, entries int) error {
+	c := tx.Cursor("t")
+	defer c.Close()
+	for i := 0; i < entries; i++ {
+		k := fmt.Sprintf("%05d", i)
+		if err := c.Append([]byte(k), []byte("very_short_value")); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+```
+But this time, we pass value 200 as `entries`. And here is the result:
+
+![vis4_0](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis4_0.png)
+
+As in the example with one table and two records, we see one freelist, exactly the same as before, and for the same reason (table `t` used to be empty, so that the page containing pointer to it has to be replaced with a new page).
+
+Since we now have 200 entries in the table `t`, and they do not fit into a single page anymore, we observe a branch page (brown box), as well as two leaf pages (green boxes). Nothing much more interesting here.
+
+
