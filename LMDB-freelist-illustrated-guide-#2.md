@@ -148,7 +148,14 @@ func generate5(_ ethdb.KV, tx ethdb.Tx) (bool, error) {
 	return true, nil
 }
 ```
-This section is a bit of a distraction from the main topic, because all the feature of freelists and challenges with them can be demonstrated without the `DupSort` feature described here.
 
 ![vis6_0](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis6_0.png)
+
+It appears that the `DupSort` feature of LMDB has been inherited from its predecessor, BerkleyDB, in somewhat more restricted form. This feature allows having multiple values per key (therefore `Dup`). In BerkleyDB, values for such "duplicated" keys could be stored either unsorted or sorted, but in LMDB they are always stored as sorted. We suspect that the main motivation for bringing this feature to LMDB is simpler implementation of secondary indices. If you use a table for mapping `Key => (Attr1, Attr2, Attr3)`, and then you want to have secondary index `Attr2 => Key`, it is very likely that for many values of `Attr2` there will be more than one matching `Key`s. So you can use `DupSort` feature to store such index. LMDB will not automatically keep secondary indices consistent with the "primary" table though.
+
+The picture simply demonstrates a key with a single value (`key3`), a duplicated key with two values (`key2`), and a duplicated key with three values (`key1`). All three reside on the same page.
+
+There is, however, one restriction about `DupSort` tables that make them relevant to our challenges with freelists and overflow pages. The size of any value associated with a key in such a table may not exceed 512 bytes. This means that for `DupSort` tables, overflow pages never occur. This might actually be the reason for introducing such restriction - overflow pages might have been too complicated to combine with large number of values for the same duplicated key, as shown in the next example.
+
+
 
