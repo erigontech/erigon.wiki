@@ -121,3 +121,34 @@ We are now coming closer to the main motivation for writing this guide. Overflow
 
 **Q: If overflow pages present a serious challenge, would it make sense to try to avoid them?** Yes, this is what we will definitely attempt to do. Wish we knew all this much earlier.
 
+## One DupSort table, and keys with three, two and one value
+Here is the test code:
+```
+func generate5(_ ethdb.KV, tx ethdb.Tx) (bool, error) {
+	c := tx.CursorDupSort("t")
+	defer c.Close()
+	if err := c.AppendDup([]byte("key1"), []byte("value11")); err != nil {
+		return false, err
+	}
+	if err := c.AppendDup([]byte("key1"), []byte("value12")); err != nil {
+		return false, err
+	}
+	if err := c.AppendDup([]byte("key1"), []byte("value13")); err != nil {
+		return false, err
+	}
+	if err := c.AppendDup([]byte("key2"), []byte("value21")); err != nil {
+		return false, err
+	}
+	if err := c.AppendDup([]byte("key2"), []byte("value22")); err != nil {
+		return false, err
+	}
+	if err := c.AppendDup([]byte("key3"), []byte("value31")); err != nil {
+		return false, err
+	}
+	return true, nil
+}
+```
+This section is a bit of a distraction from the main topic, because all the feature of freelists and challenges with them can be demonstrated without the `DupSort` feature described here.
+
+![vis6_0](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis6_0.png)
+
