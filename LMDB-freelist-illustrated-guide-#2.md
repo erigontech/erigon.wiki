@@ -96,4 +96,28 @@ As in the example with one table and two records, we see one freelist, exactly t
 
 Since we now have 200 entries in the table `t`, and they do not fit into a single page anymore, we observe a branch page (brown box), as well as two leaf pages (green boxes). Nothing much more interesting here.
 
+## One table, one key with short value, one key with a very long value
+Here is the test code that generates it:
+```
+func generate4(_ ethdb.KV, tx ethdb.Tx) (bool, error) {
+	c := tx.Cursor("t")
+	defer c.Close()
+	if err := c.Append([]byte("k1"), []byte("very_short_value")); err != nil {
+		return false, err
+	}
+	if err := c.Append([]byte("k2"), []byte(strings.Repeat("long_value_", 1000))); err != nil {
+		return false, err
+	}
+	return true, nil
+}
+```
+The value for the second key ends up being `11 * 1000 = 11000` bytes long, which clearly does not fit on a single page, but would fit on three pages. This is how it looks like indeed:
+
+![vis5_0](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis5_0.png)
+
+When confronted with such large values, LMDB places 64-bit number instead, which is interpreted as the first page ID of where the actual value resides. These pages where the actual value resides are called "overflow pages". LMDB insists that overflow pages belonging to the same value have consecutive page IDs, i.e. are stored together in the `data.md` file. We suspect that this is done to avoid "jumping around" the database file looking for the pieces of some value.
+
+We are now coming closer to the main motivation for writing this guide. Overflow pages present serious challenges when combined with the specific way the freelists are handled in LMDB.
+
+**Q: If overflow pages present a serious challenge, would it make sense to try to avoid them?** Yes, this is what we will definitely attempt to do. Wish we knew all this much earlier.
 
