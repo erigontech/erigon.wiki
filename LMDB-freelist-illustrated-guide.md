@@ -359,3 +359,6 @@ We will not show pictures for the intermediate stages, only for what happens in 
 
 ![vis13_2](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis13_2.png)
 
+Because all of the removals happened within a single transaction, all freed pages were ended up clamped into a single freelist. And this freelist is so large, it does not fit into a single 4096 page.
+
+**Q: How many items does a freelist need to have not to fit into a single page?** Most pages have headers, which are 16 bytes long. So out of 4096 bytes, only 4080 are useable by data. Each data node requires 2 byte "node pointer" (these pointers are at the beginning of the page, in the order of sorted keys, right after the header, whereas the actual node data are at the end of the page, in arbitrary order). Further 4 bytes is spent on the data size, 2 bytes on the node flags, and another 2 bytes - on the key size. The key of the freelist records is always 8 byte long (transaction ID), and the actual list of 8-byte pageIDs is always pre-pended by the list size (another 8 bytes). In total, there are `2+4+2+2+8+8=26` bytes are overhead of the node. So only `4080-26=4054` bytes are left for the actual list of page IDs. It can contain maximum of 506 page IDs. LMDB code currently estimates it to 509, because it does not take into account node overhead we calculated above.
