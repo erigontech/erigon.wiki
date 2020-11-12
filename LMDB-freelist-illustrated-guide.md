@@ -338,3 +338,7 @@ The next picture shows what it looks like after half of the tables were removed,
 
 ![vis12_2](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis12_2.png)
 
+Because each table was dropped in a separate transaction, we see quite a few freelists instead of just one large one. However, one may notice that even though we removed 50 tables, there are fewer than 50 freelists (there are about 39). Where is the other freelists go? They were "consumed". The free pages in those freelists were allocated to the subsequent transactions. Notice that the freelist associated with the Tx ID `1000015` has only 3 items in it. The others were already recycled for constant re-writing of the pages of the `MAIN_DBI`.
+
+But we still ended up with a fair number of freelists, and these freelists are quite fragmented. Because these freelists are quite large and they would obstruct the illustration too much, they are shortened and ellipsis `...` are added at the end. The important characteristics of these freelist is displayed though - maximum gap. One can think of this as how large is the run of consecutive page IDs that can be allowed from this freelist. In our example, the max gap is 2 for most of the freelist - so we again succeeded in making them fragmented.
+
