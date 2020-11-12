@@ -330,5 +330,11 @@ func dropGradually(kv ethdb.KV, tx ethdb.Tx) (bool, error) {
 
 The two following picture shows the state of the database after the creation and population of the 100 tables with 1000 records each:
 
-![vis11_2](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis12_1.png)
+![vis12_1](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis12_1.png)
+
+The small freelist with 3 free pages on it occurred because the second operation (populating tables with records) replaced these 3 pages in the `MAIN_DBI` that used to contain the records for the empty tables.
+
+The next picture shows what it looks like after half of the tables were removed, each table in its own transaction:
+
+![vis12_2](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis12_2.png)
 
