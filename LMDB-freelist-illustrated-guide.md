@@ -223,7 +223,7 @@ The first picture looks similar to what we have seen before (but this time 1000 
 
 Where did the page 14 go? It is the one which is represented by the yellow box, now containing info about the empty table `t`.
 
-## Two tables with 1000 records each, then one of the tables cleared out.
+## Two tables with 1000 records each, then one of the tables cleared out
 As before, the test code is the sequence of two operations:
 ```
 func generate7(_ ethdb.KV, tx ethdb.Tx) (bool, error) {
@@ -262,3 +262,16 @@ If we look closely into the test code that inserts 1000 record into two tables, 
 
 Now if one looks at the second picture, after the table `t1` is cleared, it is obvious that we almost succeeded. Most pages previously occupied by the table `t1` is now in the freelist, and the freelist looks fragmented, containing mostly odd page IDs (with some exceptions, like `22` and `6`).
 
+## Two tables with 1000 records each, then both tables cleared out one after another
+This example is based on the previous one, but the test code is the sequence of three operations instead of two. Here is the test code of the third operation:
+```
+func dropT2(_ ethdb.KV, tx ethdb.Tx) (bool, error) {
+	if err := tx.(ethdb.BucketMigrator).ClearBucket("t2"); err != nil {
+		return false, err
+	}
+	return true, nil
+}
+```
+The two first pictures in this example are identical to the ones in the previous example, therefore here is the third picture showing the database after the table `t2` is also cleared out:
+
+![vis11_2](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis11_2.png)
