@@ -451,3 +451,49 @@ Below is the sequence of pictures showing the state of the database after each o
 ![vis15_7](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis15_7.png)
 
 The main observation these pictures should illustrate is that there is only one freelist at a time. Its composition changes, but it never goes from 1 records to more records. This is because, in the absence of any readers, the writeable transactions are free to recycle the pages that were freed by the previously committed transaction. For example, if one looks at the penultimate picture, the freelist created by the transaction `1000008` is `37-36(2),29-14(16),2`. Those pages are recycled by the transaction in the very last picture. This can be seen by observing the brown box (branch page) that lists IDs `15`, `16`, ..., `28`, `29`, which are IDs corresponding to the leaf pages (green boxed on the last picture). There page IDs were clearly in the freelist on the penultimate picture, and they have been recycled straight after. This is where we have made another modification to LMDB. Previously, it only allowed the free pages created by the pre-previous transaction to be recycled. If we created the same pictures with un-modified version of LMDB, they would have 2 freelist records in most pictures, instead of one. Our modification speeds up the recycling of the free pages, and so makes the growth of the freelists in the absence of readers slower.
+
+## One table with 1000 records with flip-flops (with a reader)
+This example is almost identical to the previous one. The only difference is that there is a reader (modelled by a go-routine), which is "connected" to the database after `change1`. This reader must observe values `another_short_value_1` until it disconnects, regardless of what the latest values are (they are flip-flopping between `another_short_value_2` and `another_short_value_3` three times).
+Although the readers connect (creates a read-only transaction) after `change1`, it does not start to actually reading until after all the flip-flops. And then `checkReader` function verified that the reader has indeed seen the values `another_short_value_1` for all 1000 records). Here is how this is orchestrated:
+```
+if err := defragSteps("vis16", oneBucketCfg,
+		func(_ ethdb.KV, tx ethdb.Tx) (bool, error) { return true, generate2(tx, 1000) },
+		func(_ ethdb.KV, tx ethdb.Tx) (bool, error) { return change1(tx) },
+		func(kv ethdb.KV, tx ethdb.Tx) (bool, error) {
+			return launchReader(kv, tx, "another_short_value_1", readerStartCh, readerErrorCh)
+		},
+		func(_ ethdb.KV, tx ethdb.Tx) (bool, error) { return change2(tx) },
+		func(_ ethdb.KV, tx ethdb.Tx) (bool, error) { return change3(tx) },
+		func(_ ethdb.KV, tx ethdb.Tx) (bool, error) { return change2(tx) },
+		func(_ ethdb.KV, tx ethdb.Tx) (bool, error) { return change3(tx) },
+		func(_ ethdb.KV, tx ethdb.Tx) (bool, error) { return change2(tx) },
+		func(_ ethdb.KV, tx ethdb.Tx) (bool, error) { return change3(tx) },
+		func(_ ethdb.KV, tx ethdb.Tx) (bool, error) {
+			return startReader(tx, readerStartCh)
+		},
+		func(_ ethdb.KV, tx ethdb.Tx) (bool, error) {
+			return checkReader(tx, readerErrorCh)
+		},
+	); err != nil {
+		return err
+	}
+```
+And below are the sequence of the pictures that are similar to the sequence of picture in the previous example:
+
+![vis16_0](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis16_0.png)
+
+![vis16_1](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis16_1.png)
+
+![vis16_3](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis16_3.png)
+
+![vis16_4](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis16_4.png)
+
+![vis16_5](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis16_5.png)
+
+![vis16_6](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis16_6.png)
+
+![vis16_7](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis16_7.png)
+
+![vis16_8](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis16_8.png)
+
+The difference between these pictures and the ones in the previous example is the growing freelists. The reader was connected after `change1`, and that reader's transaction ID was `1000003` (the transaction ID of a connecting reader is the same as the transaction ID of the last committed transaction at the moment of connection). The transaction that committed `change1` was `1000003`, we can see this on the second picture. Due to the presence of the reader with Tx ID `1000003`, no freelist associated with transaction IDs higher than that, could be recycled, until the reader disconnects. But note that the freelist associated with the Tx ID `1000003` itself, can be recycled. This is the change from the original version of LMDB, in which that freelist would also be untouched. We produced this illustration and also extra tests to convince ourself that this modification indeed makes sense and is safe.
