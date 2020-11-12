@@ -223,3 +223,37 @@ The first picture looks similar to what we have seen before (but this time 1000 
 
 Where did the page 14 go? It is the one which is represented by the yellow box, now containing info about the empty table `t`.
 
+## Two tables with 1000 records each, then one of the tables cleared out.
+As before, the test code is the sequence of two operations:
+```
+func generate7(_ ethdb.KV, tx ethdb.Tx) (bool, error) {
+	c1 := tx.Cursor("t1")
+	defer c1.Close()
+	c2 := tx.Cursor("t2")
+	defer c2.Close()
+	for i := 0; i < 1000; i++ {
+		k := fmt.Sprintf("%05d", i)
+		if err := c1.Append([]byte(k), []byte("very_short_value")); err != nil {
+			return false, err
+		}
+		if err := c2.Append([]byte(k), []byte("very_short_value")); err != nil {
+			return false, err
+		}
+	}
+	return true, nil
+}
+```
+```
+func dropT1(_ ethdb.KV, tx ethdb.Tx) (bool, error) {
+	if err := tx.(ethdb.BucketMigrator).ClearBucket("t1"); err != nil {
+		return false, err
+	}
+	return true, nil
+}
+```
+
+And here are the two pictures, one before the clearing, and another - after the clearing:
+
+![vis10_0](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis10_0.png)
+
+![vis10_1](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis10_1.png)
