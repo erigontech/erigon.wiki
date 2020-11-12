@@ -257,3 +257,8 @@ And here are the two pictures, one before the clearing, and another - after the 
 ![vis10_0](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis10_0.png)
 
 ![vis10_1](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis10_1.png)
+
+If we look closely into the test code that inserts 1000 record into two tables, we notice that instead of inserting 1000 into one, and then inserting 1000 into another one, we insert each key/value pair into both tables, and then go to the next pair. This is deliberate. We know that two tables will be residing in different sub-databases, so they will be allocated their own pages. When there is nothing in the freelist, new pages are allocated by extending the database, and allocated page IDs will monotonically increase: `4, 5, 6, 7, ...`. If we were to insert 1000 records into one table first, LMDB would likely to allocate consecutive run of pages to it, for example `4-13` or something. If we, however, insert records in both, one pair at a time, it is more likely that one table will most get odd page IDs, and another one - even page IDs. This is what we want - because we would like to create a so-called "fragmented" freelist, where there aren't many long consecutive runs of page IDs.
+
+Now if one looks at the second picture, after the table `t1` is cleared, it is obvious that we almost succeeded. Most pages previously occupied by the table `t1` is now in the freelist, and the freelist looks fragmented, containing mostly odd page IDs (with some exceptions, like `22` and `6`).
+
