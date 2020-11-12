@@ -480,20 +480,28 @@ if err := defragSteps("vis16", oneBucketCfg,
 ```
 And below are the sequence of the pictures that are similar to the sequence of picture in the previous example:
 
+**AFTER `generate2` V**
 ![vis16_0](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis16_0.png)
 
+**AFTER `change1` V**
 ![vis16_1](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis16_1.png)
 
+**AFTER `change2` V**
 ![vis16_3](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis16_3.png)
 
+**AFTER `change3` V**
 ![vis16_4](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis16_4.png)
 
+**AFTER `change2` V**
 ![vis16_5](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis16_5.png)
 
+**AFTER `change3` V**
 ![vis16_6](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis16_6.png)
 
+**AFTER `change2` V**
 ![vis16_7](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis16_7.png)
 
+**AFTER `change3` V**
 ![vis16_8](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis16_8.png)
 
 The difference between these pictures and the ones in the previous example is the growing freelists. The reader was connected after `change1`, and that reader's transaction ID was `1000003` (the transaction ID of a connecting reader is the same as the transaction ID of the last committed transaction at the moment of connection). The transaction that committed `change1` was `1000003`, we can see this on the second picture. Due to the presence of the reader with Tx ID `1000003`, no freelist associated with transaction IDs higher than that, could be recycled, until the reader disconnects. But note that the freelist associated with the Tx ID `1000003` itself, can be recycled. This is the change from the original version of LMDB, in which that freelist would also be untouched. We produced this illustration and also extra tests to convince ourself that this modification indeed makes sense and is safe.
