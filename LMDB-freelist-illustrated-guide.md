@@ -342,3 +342,20 @@ Because each table was dropped in a separate transaction, we see quite a few fre
 
 But we still ended up with a fair number of freelists, and these freelists are quite fragmented. Because these freelists are quite large and they would obstruct the illustration too much, they are shortened and ellipsis `...` are added at the end. The important characteristics of these freelist is displayed though - maximum gap. One can think of this as how large is the run of consecutive page IDs that can be allowed from this freelist. In our example, the max gap is 2 for most of the freelist - so we again succeeded in making them fragmented.
 
+## 100 tables, with 10k records in each, then all of them is removed (in a single transaction)
+Here is the similar example to the previous one, with two differences. Firstly, we populate each of 100 tables with 10 thousand instead of 1000 records. Secondly, we drop all the tables in one single transaction, instead of one by one. Here is only the test code for the third operation (dropping all tables at once):
+```
+func dropAll(_ ethdb.KV, tx ethdb.Tx) (bool, error) {
+	for i := 0; i < 100; i++ {
+		k := fmt.Sprintf("table_%05d", i)
+		if err := tx.(ethdb.BucketMigrator).DropBucket(k); err != nil {
+			return false, err
+		}
+	}
+	return true, nil
+}
+```
+We will not show pictures for the intermediate stages, only for what happens in the end:
+
+![vis13_2](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis13_2.png)
+
