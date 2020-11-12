@@ -218,3 +218,8 @@ So in this example we have two pictures, one before the clearing out:
 and another - after the clearing out:
 
 ![vis8_1](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis8_1.png)
+
+The first picture looks similar to what we have seen before (but this time 1000 records instead of 200 records), but the second one displays a larger freelist than we have seen before. The syntax is similar to how you would specify pages when you print a document, there are intervals and individual pages separated by commas. In this example, `15,13-2(12)` means that there are 13 free pages in this list, with IDs `15, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2`. First thing to notice is that pages are listed in the reverse order. This is how LMDB sorts them (we don't know why). Second thing to notice is that after each interval, like `13-2` there is the size of that interval in parenthesis, like `(12)`. The number in parenthesis becomes important when the freelist gets used for recycling pages. If we, for example, would require a consecutive run of 13 or 14 pages (for overflowing values), we would not be able to use this freelist, but if we only required 5 consecutive pages, then we could take pages `13, 12, 11, 10, 9`, and reduce the remaining freelist to `15,8-2(7)`.
+
+Where did the page 14 go? It is the one which is represented by the yellow box, now containing info about the empty table `t`.
+
