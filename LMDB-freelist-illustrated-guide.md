@@ -278,7 +278,7 @@ The two first pictures in this example are identical to the ones in the previous
 
 Here we can see that because clearing out tables `t1` and `t2` happened in two separate transactions, we have two freelists. And, as designed, these freelists are fragmented.
 
-## 100 tables, with 1000 records in each, then half of them is cleared
+## 100 tables, with 1000 records in each, then half of them is removed
 Now we are starting to work with larger-scale examples. The test code is the sequence of two operations. First creates 100 tables and populates them with 1000 records each (note that we use the same approach as before to make sure the tables do not occupy consecutive runs of pages):
 ```
 func generate9(tx ethdb.Tx, entries int) error {
