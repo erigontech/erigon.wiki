@@ -434,20 +434,28 @@ if err := defragSteps("vis15", oneBucketCfg,
 ```
 Below is the sequence of pictures showing the state of the database after each operation:
 
+**AFTER `generate2` V**
 ![vis15_0](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis15_0.png)
 
+**AFTER `change1` V**
 ![vis15_1](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis15_1.png)
 
+**AFTER `change2` V**
 ![vis15_2](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis15_2.png)
 
+**AFTER `change3` V**
 ![vis15_3](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis15_3.png)
 
+**AFTER `change2` V**
 ![vis15_4](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis15_4.png)
 
+**AFTER `change3` V**
 ![vis15_5](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis15_5.png)
 
+**AFTER `change2` V**
 ![vis15_6](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis15_6.png)
 
+**AFTER `change3` V**
 ![vis15_7](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis15_7.png)
 
 The main observation these pictures should illustrate is that there is only one freelist at a time. Its composition changes, but it never goes from 1 records to more records. This is because, in the absence of any readers, the writeable transactions are free to recycle the pages that were freed by the previously committed transaction. For example, if one looks at the penultimate picture, the freelist created by the transaction `1000008` is `37-36(2),29-14(16),2`. Those pages are recycled by the transaction in the very last picture. This can be seen by observing the brown box (branch page) that lists IDs `15`, `16`, ..., `28`, `29`, which are IDs corresponding to the leaf pages (green boxed on the last picture). There page IDs were clearly in the freelist on the penultimate picture, and they have been recycled straight after. This is where we have made another modification to LMDB. Previously, it only allowed the free pages created by the pre-previous transaction to be recycled. If we created the same pictures with un-modified version of LMDB, they would have 2 freelist records in most pictures, instead of one. Our modification speeds up the recycling of the free pages, and so makes the growth of the freelists in the absence of readers slower.
