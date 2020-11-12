@@ -279,7 +279,19 @@ The two first pictures in this example are identical to the ones in the previous
 Here we can see that because clearing out tables `t1` and `t2` happened in two separate transactions, we have two freelists. And, as designed, these freelists are fragmented.
 
 ## 100 tables, with 1000 records in each, then half of them is removed
-Now we are starting to work with larger-scale examples. The test code is the sequence of two operations. First creates 100 tables and populates them with 1000 records each (note that we use the same approach as before to make sure the tables do not occupy consecutive runs of pages):
+Now we are starting to work with larger-scale examples. The test code is the sequence of three operations. First operation creates 100 tables:
+```
+func generate8(_ ethdb.KV, tx ethdb.Tx) (bool, error) {
+	for i := 0; i < 100; i++ {
+		k := fmt.Sprintf("table_%05d", i)
+		if err := tx.(ethdb.BucketMigrator).CreateBucket(k); err != nil {
+			return false, err
+		}
+	}
+	return false, nil
+}
+```
+Second operation populates them with 1000 records each (note that we use the same approach as before to make sure the tables do not occupy consecutive runs of pages):
 ```
 func generate9(tx ethdb.Tx, entries int) error {
 	var cs []ethdb.Cursor
@@ -300,7 +312,7 @@ func generate9(tx ethdb.Tx, entries int) error {
 	return nil
 }
 ```
-The second operation removes half of the tables, all of them with the even numbers in their names. Removal is not performed in one single transaction, instead each table is removed in a separate transaction:
+The third operation removes half of the tables, all of them with the even numbers in their names. Removal is not performed in one single transaction, instead each table is removed in a separate transaction:
 ```
 func dropGradually(kv ethdb.KV, tx ethdb.Tx) (bool, error) {
 	tx.Rollback()
@@ -315,3 +327,8 @@ func dropGradually(kv ethdb.KV, tx ethdb.Tx) (bool, error) {
 	return true, nil
 }
 ```
+
+The two following picture shows the state of the database after the creation and population of the 100 tables with 1000 records each:
+
+![vis11_2](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis12_1.png)
+
