@@ -377,7 +377,8 @@ When LMDB is confronted with a very large freelist that needs to be persisted in
 This is why in the picture above one sees those two interesting things: freelists do not use more than 1 overflow page each, and transaction IDs lower than `1000001` are being used.
 
 ## One table with 1000 records with flip-flops (without reader)
-
+The test code for this example executes the sequence of 4 types of operations. First type was described previously, by the function `generate2`, which appends specified number of records into the table `t`. For this example we set `entries = 1000` to append 1000 records.
+Next, the values in all records are being over-written by the function `change1`:
 ```
 func change1(tx ethdb.Tx) (bool, error) {
 	c := tx.Cursor("t")
@@ -390,7 +391,9 @@ func change1(tx ethdb.Tx) (bool, error) {
 	}
 	return true, nil
 }
-
+```
+Functions `change2` and `change3` are almost identical to `change1`, the only difference are the values that is set for all 1000 records, these are `another_short_value_2` and `another_short_value_3` correspondingly.
+```
 func change2(tx ethdb.Tx) (bool, error) {
 	c := tx.Cursor("t")
 	defer c.Close()
@@ -402,7 +405,6 @@ func change2(tx ethdb.Tx) (bool, error) {
 	}
 	return true, nil
 }
-
 func change3(tx ethdb.Tx) (bool, error) {
 	c := tx.Cursor("t")
 	defer c.Close()
@@ -415,3 +417,37 @@ func change3(tx ethdb.Tx) (bool, error) {
 	return true, nil
 }
 ```
+The reason why this example is called "with flip-flops", because the sequence in which the operations are performed invokes `change2` and `change3` in a flip-flop fashion 3 times one after another, like this:
+```
+if err := defragSteps("vis15", oneBucketCfg,
+		func(_ ethdb.KV, tx ethdb.Tx) (bool, error) { return true, generate2(tx, 1000) },
+		func(_ ethdb.KV, tx ethdb.Tx) (bool, error) { return change1(tx) },
+		func(_ ethdb.KV, tx ethdb.Tx) (bool, error) { return change2(tx) },
+		func(_ ethdb.KV, tx ethdb.Tx) (bool, error) { return change3(tx) },
+		func(_ ethdb.KV, tx ethdb.Tx) (bool, error) { return change2(tx) },
+		func(_ ethdb.KV, tx ethdb.Tx) (bool, error) { return change3(tx) },
+		func(_ ethdb.KV, tx ethdb.Tx) (bool, error) { return change2(tx) },
+		func(_ ethdb.KV, tx ethdb.Tx) (bool, error) { return change3(tx) },
+	); err != nil {
+		return err
+	}
+```
+Below is the sequence of pictures showing the state of the database after each operation:
+
+![vis15_0](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis15_0.png)
+
+![vis15_1](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis15_1.png)
+
+![vis15_2](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis15_2.png)
+
+![vis15_3](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis15_3.png)
+
+![vis15_4](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis15_4.png)
+
+![vis15_5](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis15_5.png)
+
+![vis15_6](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis15_6.png)
+
+![vis15_7](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis15_7.png)
+
+The main observation these pictures should illustrate is that there is only one freelist at a time. Its composition changes, but it never goes from 1 records to more records. This is because, in the absence of any readers, the writeable transactions are free to recycle the pages that were freed by the previously committed transaction. For example, if one looks at the penultimate picture, the freelist created by the transaction `1000008` is `37-36(2),29-14(16),2`. Those pages are recycled by the transaction in the very last picture. This can be seen by observing the brown box (branch page) that lists IDs `15`, `16`, ..., `28`, `29`, which are IDs corresponding to the leaf pages (green boxed on the last picture). There page IDs were clearly in the freelist on the penultimate picture, and they have been recycled straight after. This is where we have made another modification to LMDB. Previously, it only allowed the free pages created by the pre-previous transaction to be recycled. If we created the same pictures with un-modified version of LMDB, they would have 2 freelist records in most pictures, instead of one. Our modification speeds up the recycling of the free pages, and so makes the growth of the freelists in the absence of readers slower.
