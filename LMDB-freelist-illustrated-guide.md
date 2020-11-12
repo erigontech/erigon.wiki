@@ -376,4 +376,42 @@ When LMDB is confronted with a very large freelist that needs to be persisted in
 
 This is why in the picture above one sees those two interesting things: freelists do not use more than 1 overflow page each, and transaction IDs lower than `1000001` are being used.
 
-## One table with 1000 records with flip-flops
+## One table with 1000 records with flip-flops (without reader)
+
+```
+func change1(tx ethdb.Tx) (bool, error) {
+	c := tx.Cursor("t")
+	defer c.Close()
+	for i := 0; i < 1000; i++ {
+		k := fmt.Sprintf("%05d", i)
+		if err := c.Put([]byte(k), []byte("another_short_value_1")); err != nil {
+			return false, err
+		}
+	}
+	return true, nil
+}
+
+func change2(tx ethdb.Tx) (bool, error) {
+	c := tx.Cursor("t")
+	defer c.Close()
+	for i := 0; i < 1000; i++ {
+		k := fmt.Sprintf("%05d", i)
+		if err := c.Put([]byte(k), []byte("another_short_value_2")); err != nil {
+			return false, err
+		}
+	}
+	return true, nil
+}
+
+func change3(tx ethdb.Tx) (bool, error) {
+	c := tx.Cursor("t")
+	defer c.Close()
+	for i := 0; i < 1000; i++ {
+		k := fmt.Sprintf("%05d", i)
+		if err := c.Put([]byte(k), []byte("another_short_value_3")); err != nil {
+			return false, err
+		}
+	}
+	return true, nil
+}
+```
