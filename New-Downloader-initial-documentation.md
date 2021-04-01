@@ -9,3 +9,10 @@ Code for the new downloader process is split between packages `cmd/headers/downl
 ## High-level idea about header download
 Header downloader process (represented by the type `headerdownload.HeaderDownload`) maintains data structure containing the collection of "chain bundles". Each chain bundle consists of one anchor and some chain links. Each link corresponds to a block header. Links are connected to each other by `ParentHash` fields. If `ParentHash` of some links do not point to another link in the same bundle, they all must point to the anchor of this bundle. Here is graphic representation of chain bundle:
 
+![Chain bundle 1](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/programmers_guide/chain-bundle-1.png)
+
+And this is an example of multiple links pointing to the same anchor:
+
+![Chain bundle 2](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/programmers_guide/chain-bundle-2.png)
+
+
