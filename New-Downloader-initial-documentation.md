@@ -15,4 +15,9 @@ And this is an example of multiple links pointing to the same anchor:
 
 ![Chain bundle 2](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/programmers_guide/chain-bundle-2.png)
 
+As Header downloader process generates messages to be sent to other network peers, and as it receives messages from the peers, it
+keeps updating its collection of chain bundle. In many cases, new messages from other peers contain more block headers, and
+processing of these messages results in extending the existing bundles, merging bundles together, or appearance of new bundles.
+All such processing is performed by the member function `ProcessSegment` declared in the file `turbo/stages/headerdownload/headers_algo.go`.
+As the name of the function suggests, it processes "segments" that are received from the peers. What are the segments?
 
