@@ -37,4 +37,24 @@ This chain can be then verified (in the sense of Proof Of Work or Proof of Autho
 Once a chain of headers is committed to the database, the headers it contains may be evicted from memory to make space for more recent headers, and so on. Eventually, the heaviest existing header chain (also known as "canonical chain") is assembled from segments,
 verified, and committed to the database, and turbo-geth can move to the next stage (downloading block bodies).
 
+## Storing chain links in memory
+
+Every chain link is represented by this structure:
+```
+type Link struct {
+	blockHeight uint64
+	header      *types.Header
+	hash        common.Hash // Hash of the header
+	next        []*Link     // Allows iteration over links in ascending block height order
+	persisted   bool        // Whether this link comes from the database record
+	preverified bool        // Ancestor of pre-verified header
+	idx         int         // Index in the heap
+}
+```
+
+Field `blockHeight` has block height (also known as block number), for faster comparisons when the chain link is used in
+data structures like binary heap (extracting block height from the `header.Number`, which is `*big.Int` has non-trivial penalty,
+apparently). Field `header` is simply a pointer to the block header associated with this chain link. Field `hash` is a shorthand
+for `header.Hash()`, because the latter may also involve some extra work. Field `next` is essentially the reverse of the
+`header.ParentHash` links and allows traversing the chain links from parents to children, which is necessary in some cases.
 
