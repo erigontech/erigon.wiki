@@ -54,7 +54,35 @@ type Link struct {
 
 Field `blockHeight` has block height (also known as block number), for faster comparisons when the chain link is used in
 data structures like binary heap (extracting block height from the `header.Number`, which is `*big.Int` has non-trivial penalty,
-apparently). Field `header` is simply a pointer to the block header associated with this chain link. Field `hash` is a shorthand
-for `header.Hash()`, because the latter may also involve some extra work. Field `next` is essentially the reverse of the
-`header.ParentHash` links and allows traversing the chain links from parents to children, which is necessary in some cases.
+apparently).
+
+Field `header` is simply a pointer to the block header associated with this chain link. Field `hash` is a shorthand
+for `header.Hash()`, because the latter may also involve some extra work.
+
+Field `next` is essentially the reverse of the
+`header.ParentHash` links and allows traversing the chain links from parents to children, which is necessary for some algorithms.
+Field `persisted` is a flag that is set when a chain link gets committed into the database (persisted).
+
+Field `preverified`
+(it will probably be replaced by just `verified` soon) is a flag that is set for set of headers that are known to belong to the
+canonical chain (i.e. they have been added to the chain and the probability of them being removed is very close to zero).
+The hashes of such pre-verified headers are listed in the file `turbo/stages/preverified_hashes_mainnet.go` and similar (for other
+network). Any header that is a parent of a pre-verified header, is considered to be pre-verified. Theoretically, it would be
+enough to only specify one pre-verified header. But in practice, it makes sense to have a lot of them so that verification
+does not require loading the entire header chain first.
+
+Field `idx` has a very specific purpose. When chain link objects are placed into a priority queue (binary heap), it is useful
+to remove elements not always from the head of the priority queue (top of the binary heap), but from any location. Implementation
+of binary heap in Go allows that using function `heap.Remove`, which requires integer argument - position of the element in the
+heap. Using `idx` field, the actual position of chain links within binary heap is tracked (it gets updated in the `Swap` function).
+
+## Priority queues for persisted and non-persisted chain links
+
+Header download process only allows limited number of chain link in memory (by default 1048576). Currently, half of these "slots" are allocated to the persisted chain links, while another half - to the non-persisted chain links. In order to decide which chain links
+to evict when the slots become full, two priority queues are used - one for persisted chain links, another - for non-persisted chain
+links. The persisted links priority queue puts the link with the lowest block height on the top, therefore the "oldest" headers are getting
+cleaned up from memory first. The non-persisted link priority queue, on the other hand, puts the link with the highest block height on the
+top, therefore the "youngest" headers are getting clean up from memory first. The "youngest" headers that got removed, will need to
+be re-downloaded again.
+
 
