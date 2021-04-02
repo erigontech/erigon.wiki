@@ -1,9 +1,14 @@
 # TEVM
 
-The idea of transpiling EVM bytecode into a different representation for more efficient execution and for other benefits.
-Transpilation of EVM into Web Assembly was the idea behind starting eWASM (ethereum Web Assembly) project.
+EVM bytecode may be transpiled into a different representation for more efficient execution and for other benefits. Perhaps the most
+important benefit is related to the change process - it is very hard to change EVM gradually, with every step being relatively
+small and backwards compatible at the same time.
 
-This idea is not very new and it has grown from the multiple observations that EVM, being a quite low-level virtual machine, has certain features that would belong to a high-level one, and these features make analysis of EVM code and optimisations harder than they should be. EVM microcode is an attempt to design another Virtual Machine, in such a way that EVM bytecode can be transpiled into EVM microcode. Then, the EVM microcode can be executed instead of original bytecode, with the same result (perhaps up to some caveats).
+Transpilation of EVM into Web Assembly (for performance reasons) was the idea behind starting eWASM (ethereum Web Assembly) project.
+Lessons need to be learnt from this. For example, are these statements true:
+1. One EVM instruction gets translated into many Web Assembly instructions, thus creating additional overhead.
+
+EVM, being a quite low-level virtual machine, has certain features that would belong to a high-level one, and these features make analysis of EVM code and optimisations harder than they should be. EVM microcode is an attempt to design another Virtual Machine, in such a way that EVM bytecode can be transpiled into EVM microcode. Then, the EVM microcode can be executed instead of original bytecode, with the same result (perhaps up to some caveats).
 
 Here is a sample (not complete) list of features that EVM has, but EVM microcode would not have, and some ideas of how to transpile these features into EVM microcode.
 
