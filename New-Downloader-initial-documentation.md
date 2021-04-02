@@ -84,5 +84,7 @@ links. The persisted links priority queue puts the link with the lowest block he
 cleaned up from memory first. The non-persisted link priority queue, on the other hand, puts the link with the highest block height on the
 top, therefore the "youngest" headers are getting clean up from memory first. The "youngest" headers that got removed, will need to
 be re-downloaded again.
+The idea about keeping "younger" persisted links and "older" non-persisted links is based on the observation that most processing
+is happening on the "boundary" between persisted and non-persisted chains.
 
 
