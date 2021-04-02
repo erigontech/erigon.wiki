@@ -87,4 +87,6 @@ be re-downloaded again.
 The idea about keeping "younger" persisted links and "older" non-persisted links is based on the observation that most processing
 is happening on the "boundary" between persisted and non-persisted chains.
 
+![Chain link persisted](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/programmers_guide/chain-links-persistent.png)
+
 
