@@ -180,4 +180,14 @@ Note that the illustration assumes that the new chain segment is already "trimme
 present are detected and removed) before applying one of these 4 functions. Such trimming is performed based on the second
 return values from the functions `findAnchor` (returns `start` index for trimming) and `findLink` (returns `end` index for trimming).
 
+Once the new segment is applied to the existing chain bundles, the rest of the `ProcessSegment` function is dedicated to
+removing excessive non-persisted chain links (it makes sense because the beginning of `ProcessSegment` function is the only
+place where the number of chain links stored in memory may grow). Recall that the priority queue used to evict non-persisted
+chain links, `linkQueue`, puts the chain link with the highest block height on the top, to be evicted first. Whenever such
+chain links is evicted, not only it is deleted from the `links` mapping, but also any other pointers to it need to be removed
+from other data structures. Namely, the parent of this chain link may keep the pointer in its `next` field (consequently, the
+`next` field of the parent gets adjusted), and the anchor that may be "hanging" on the link, may keep the pointer in its `links`
+slice (that `links` slice allows walking from any anchor towards its chain links, for example, for the purpose of anchor invalidation).
+
+
 
