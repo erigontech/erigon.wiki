@@ -89,4 +89,15 @@ is happening on the "boundary" between persisted and non-persisted chains.
 
 ![Chain link persisted](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/programmers_guide/chain-links-persistent.png)
 
+## How new headers are queried from the peers?
+
+In order to keep up the "supply" of new header segments downloaded from the network peers, the header download process regularly issues
+two types of queries to the peers:
+1. Skeleton query. It is implemented by `RequestSkeleton` function in the `turbo/stages/headerdownload/header_algos.go` file. Skeleton
+query takes advantage of the `Skip` attribute of the `eth` protocol message `GetBlockHeaders`. If `Skip` is set to zero, then the
+protocol message means querying block headers forming chain segement, i.e., they are following one another. If `Skip` is not zero
+(in the case of `RequestSkeleton` it is 192), the protocol message means querying headers separated by 192 other headers from each other.
+For example, message `GetBlockHeaders{Number: 1000, Length: 5, Skip: 6}`, queries headers with block heights `1000`, `1006`, `1012`,
+`1018`, 1024`.
+2. Anchor extension query.
 
