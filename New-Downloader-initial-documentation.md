@@ -167,3 +167,9 @@ existing anchor.
 
 ![Find anchor](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/programmers_guide/find-anchor.png)
 
+While `findTip` function finds the highest matching links in the existing bundles (via `links` mapping) and the new segment, the
+`findAnchor` function finds a pair `(anchor; link)` where anchor's hash is equal to the links's header's hash.
+
+Looking at the `ProgressSegment` function further, it can be seen that, depending on what `findLink` and `findAnchor` functions
+return, there can be 4 cases, called `connect`, `extendDown`, `extendUp`, and `newAnchor`.
+
