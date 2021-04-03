@@ -98,6 +98,15 @@ query takes advantage of the `Skip` attribute of the `eth` protocol message `Get
 protocol message means querying block headers forming chain segement, i.e., they are following one another. If `Skip` is not zero
 (in the case of `RequestSkeleton` it is 192), the protocol message means querying headers separated by 192 other headers from each other.
 For example, message `GetBlockHeaders{Number: 1000, Length: 5, Skip: 6}`, queries headers with block heights `1000`, `1006`, `1012`,
-`1018`, 1024`.
-2. Anchor extension query.
+`1018`, 1024`. Note that skeleton queries are only generated when current number of non-persisted chain bundles (which is equal to number
+of anchors) is below certain threshold (currently 16). This is because processing an answer to a skeleton request would normally create up to 192 new anchors, and then it will take some time for the second type of queries (anchor extension queries) to fill the gaps and so reduce the number of anchors.
+2. Anchor extension query. It is implemented by `RequestMoreHeaders` function in the `turbo/stages/headerdownload/header_algos.go` file.
+The function uses an auxiliary data structure, `anchorQueue` to decide which anchors to select for queries first. This structure,
+`anchorQueue` is a priority queue of anchors, priorities by the timestamp of latest anchor extension query issued for an anchor.
+Anchors for which the extension queries were not issued for the longest time, come on top. The anchor on top gets repeated query,
+but only after certain timeout (currently 5 second) since the last query, and only of the anchor still exists (i.e. it has not been
+extended yet). Also, if an anchor gets certain number of extension requests issued (currently 10), but without luck of being extended,
+that anchor gets invalidated, and all its descendants get deleted from consideration (`invalidateAnchor` function). This would happen
+if anchor was "fake", i.e. it corresponds to a header without existing ancestors.
+
 
