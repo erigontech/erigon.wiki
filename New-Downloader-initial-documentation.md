@@ -189,5 +189,30 @@ from other data structures. Namely, the parent of this chain link may keep the p
 `next` field of the parent gets adjusted), and the anchor that may be "hanging" on the link, may keep the pointer in its `links`
 slice (that `links` slice allows walking from any anchor towards its chain links, for example, for the purpose of anchor invalidation).
 
+## How the headers get verified (according to PoW or PoA rules) before inserting into the database?
+
+As mentioned earlier, every chain link has a boolean flag `preverified`, and this will likely be changed to simply `verified` soon.
+Why? There are three ways in which a header can be verified:
+1. Pre-verification by hash. For headers that are ancestors (parent, parent of parent, etc.) of some headers that are known to be
+contained in the canonical chain and will never be reorganised, no verification needs to be performed. For some public chains,
+like main net, and some test nets, the list of such preverified headers is included into the source code of turbo-geth (it gets
+updated before each release, this will be included in the `RELEASE_INSTRUCTIONS.md` in the future).
+2. Pre-verification by preverified descendant. Once a new preveried header gets discovered (either by hash or by descendant), its
+parent header also gets marked as preverified, and so on, until either the chain of links stops, or the marking encounters already
+preverified header. This is implemented in the function `markPreverified` in the `turbo/stages/headerdownload/header_algos.go` file.
+This function is called from all 4 functions that apply new chain segment to the chain bundles (`connect`, `extendDown`, `extendUp`,
+`newAnchor`). That way, marking of the preverified headers does not require dedicated processing step.
+3. Verification of headers beyond previously known canonical chain. Together with the "preverified hashes", source code is shipped
+with a number, which is the block height of the last preverified header. Consequently, if a downloaded header has a higher block height,
+it needs to be verified by the rules of PoW and PoA. Currently this happens as a part of insertion of the headers into the database.
+However, soon this will change, and such verification will be applied as a separate processing step, setting up the `verified` flags
+on the chain link objects. The reason why it needs to be performed as a separate processing step is that Consensus Engine separation
+project goes into the direction of asynchronous interaction between "Core" and "Consensus Engine". That means that requests for verification
+will be issued to the Consensus Engine, but they will be responded to asynchronously, and other things (like downloading more headers
+or inserting preceding headers into the database) should be allowed to happen in the meantime. This is why `preverified` flag is likely
+to be generalised into `verified` flag, when it happens.
+
+## How the headers get inserted into the database?
+
 
 
