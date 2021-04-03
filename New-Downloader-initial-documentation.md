@@ -109,7 +109,7 @@ extended yet). Also, if an anchor gets certain number of extension requests issu
 that anchor gets invalidated, and all its descendants get deleted from consideration (`invalidateAnchor` function). This would happen
 if anchor was "fake", i.e. it corresponds to a header without existing ancestors.
 
-![Chain link persisted](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/programmers_guide/header-requests.png)
+![Header requests](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/programmers_guide/header-requests.png)
 
 The picture above illustrates (in a simplified manner) how the two types of queries work together. Time line is from left to right,
 block heights increase from bottom to top. We start with some persisted headers (in light blue). Then, a skeleton request is issued
@@ -154,7 +154,7 @@ in the `turbo/stages/headerdownload/header_algos.go` file. This function starts 
 segment to an existing link, or an existing anchor, or both. This is the job of functions `findLink` and `findAnchor`.
 Function `findLink` is trying, using the `links` mapping, to find the highest existing link that the new segment can be attached to.
 
-![Find tip](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/programmers_guide/find-tip.png)
+![Find link](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/programmers_guide/find-link.png)
 
 In the illustration above, it is assumed that the chain links marked by the same letters, for example, `F` and `G`, are identical,
 and they have the same hash, and they can be found using `links` mapping by that hash. The illustration also demonstrates that it is
@@ -167,7 +167,7 @@ existing anchor.
 
 ![Find anchor](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/programmers_guide/find-anchor.png)
 
-While `findTip` function finds the highest matching links in the existing bundles (via `links` mapping) and the new segment, the
+While `findLink` function finds the highest matching links in the existing bundles (via `links` mapping) and the new segment, the
 `findAnchor` function finds a pair `(anchor; link)` where anchor's hash is equal to the links's header's hash.
 
 Looking at the `ProgressSegment` function further, it can be seen that, depending on what `findLink` and `findAnchor` functions
