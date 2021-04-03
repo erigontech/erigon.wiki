@@ -96,7 +96,7 @@ two types of queries to the peers:
 1. Skeleton query. It is implemented by `RequestSkeleton` function in the `turbo/stages/headerdownload/header_algos.go` file. Skeleton
 query takes advantage of the `Skip` attribute of the `eth` protocol message `GetBlockHeaders`. If `Skip` is set to zero, then the
 protocol message means querying block headers forming chain segement, i.e., they are following one another. If `Skip` is not zero
-(in the case of `RequestSkeleton` it is 192), the protocol message means querying headers separated by 192 other headers from each other.
+(in the case of `RequestSkeleton` it is `8*192=1536`), the protocol message means querying headers separated by 1536 other headers from each other.
 For example, message `GetBlockHeaders{Number: 1000, Length: 5, Skip: 6}`, queries headers with block heights `1000`, `1006`, `1012`,
 `1018`, 1024`. Note that skeleton queries are only generated when current number of non-persisted chain bundles (which is equal to number
 of anchors) is below certain threshold (currently 16). This is because processing an answer to a skeleton request would normally create up to 192 new anchors, and then it will take some time for the second type of queries (anchor extension queries) to fill the gaps and so reduce the number of anchors.
