@@ -109,4 +109,20 @@ extended yet). Also, if an anchor gets certain number of extension requests issu
 that anchor gets invalidated, and all its descendants get deleted from consideration (`invalidateAnchor` function). This would happen
 if anchor was "fake", i.e. it corresponds to a header without existing ancestors.
 
+![Chain link persisted](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/programmers_guide/header-requests.png)
 
+The picture above illustrates (in a simplified manner) how the two types of queries work together. Time line is from left to right,
+block heights increase from bottom to top. We start with some persisted headers (in light blue). Then, a skeleton request is issued
+(it always start with `highestInDb` block height to make sure we make progress even if some data get lost). When response from the
+skeleton request is processed, we normally end up with multiple anchors attached to the single-header chain bundles. While there are
+many anchors, more skeleton requests are not issued, until the number of anchors goes below certain threshold. At this time, only
+anchor extension requests are issued, and the chain segments that arrive in response to those requests, cause the anchors to be
+replaced by the segments (extending down), until some chain bundles merge, and, as a result, anchors disappear. If any bundle gets
+connected to a persisted chain link (light blue), this allows the header insertions into the database (function `InsertHeaders` in
+`turbo/stages/headerdownload/header_algos.go` file gets invoked periodically to check there are some non-persisted chain links
+are connected to persisted links. After such insertion into the database, the `highestInDb` marker moves up. This means that the next
+skeleton query will target higher block heights. On the far right in the picture, we see the results of the second skeleton query.
+Although it does not usually happen, it is shown that the skeleton query returned the header on the same block height which is different
+from what we had previously. This is normal occurrence, because we assume that the header chain can fork at any time, therefore
+the data structures like chain bundles are used instead of simply chain segments. Eventually, the forked headers will also be persisted
+into the database if all their ancestors are also persisted.
