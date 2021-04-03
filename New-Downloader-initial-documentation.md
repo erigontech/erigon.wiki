@@ -143,3 +143,13 @@ of headers and return a collection of chain segments in a specific order. This o
 in the segment. If we attach segments in such order, we guarantee that we will reconstruct the entire chain bundle, if the message
 prior to the splitting was a bundle, as demonstrated on the following illustration.
 
+![Split into segments](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/programmers_guide/split-into-segments.png)
+
+The illustration above also demonstrates that there may be many possible ways to split a chain bundle into segments. The function
+`SplitIntoSegments` implements just one possibility, where the split in done in perhaps more segments that is strictly necessary,
+but with the advantage of simpler algorithm.
+
+Once segments are identified and ordered appropriately for the insertion, they are passed into `ProcessSegment` function, declared
+in the `turbo/stages/headerdownload/header_algos.go` file. This function starts with attempting to find an attachment of the new
+segment to an existing link, or an existing anchor, or both. This is the job of functions `findLink` and `findAnchor`.
+Function `findLink` is trying, using the `links` mapping, to find the highest existing link that the new segment can be attached to.
