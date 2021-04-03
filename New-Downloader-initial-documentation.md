@@ -153,3 +153,5 @@ Once segments are identified and ordered appropriately for the insertion, they a
 in the `turbo/stages/headerdownload/header_algos.go` file. This function starts with attempting to find an attachment of the new
 segment to an existing link, or an existing anchor, or both. This is the job of functions `findLink` and `findAnchor`.
 Function `findLink` is trying, using the `links` mapping, to find the highest existing link that the new segment can be attached to.
+
+![Find tip](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/programmers_guide/find-tip.png)
