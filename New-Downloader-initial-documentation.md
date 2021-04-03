@@ -155,3 +155,15 @@ segment to an existing link, or an existing anchor, or both. This is the job of 
 Function `findLink` is trying, using the `links` mapping, to find the highest existing link that the new segment can be attached to.
 
 ![Find tip](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/programmers_guide/find-tip.png)
+
+In the illustration above, it is assumed that the chain links marked by the same letters, for example, `F` and `G`, are identical,
+and they have the same hash, and they can be found using `links` mapping by that hash. The illustration also demonstrates that it is
+possible (and it is quite common) for the header download process to receive the same headers multiple times, like the headers
+`F` and `G` in the example. This means, in this example, that only chain links `A` and `B` will be used to extend the existing
+chain bundle, because `F` and `G` headers are already present.
+
+Function `findAnchor` tries to finds (using `anchors` mapping) the lowest link the in the new segment that can be attached to an
+existing anchor.
+
+![Find anchor](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/programmers_guide/find-anchor.png)
+
