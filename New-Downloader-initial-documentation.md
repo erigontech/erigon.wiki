@@ -126,3 +126,20 @@ Although it does not usually happen, it is shown that the skeleton query returne
 from what we had previously. This is normal occurrence, because we assume that the header chain can fork at any time, therefore
 the data structures like chain bundles are used instead of simply chain segments. Eventually, the forked headers will also be persisted
 into the database if all their ancestors are also persisted.
+
+## How chain segments received from the peers are added to the collection of chain bundles.
+
+As mentioned previously, header download process maintains a collection of chain bundles in memory. That collection is "held" by
+the fields `links` and `anchors` of the type `HeaderDownload`, declared in the file `turbo/stages/headerdownload/header_data_struct.go`.
+Both of these fields are mappings from `common.Hash` to a `Link` pointer or to a `Anchor` pointer, respectively. As mentioned previously,
+there are limits (to prevent memory exhaustion attacks) on the amount of chain links and anchors referenced by these mappings.
+In order to enforce these limits, priority queues `linkQeue`, `pesistentLinkQueue`, and `anchorQueue` are used. The mappings themselves
+are crucial in the processing of the new header segments received from the peers.
+First of all, there is no guarantee that a message received from a peer, contains a chain segment. It may contain a collection of
+disparate headers (for example, in a response to the skeleton query), or any branched chain bundle (if a peer decided to send an
+unsolicited, but still useful bunch of headers). Therefore, any message received from a peer, needs to be split into chain segments.
+This is the job of the ` SplitIntoSegments` function in the `turbo/stages/headerdownload/header_algos.go` file. It takes a collection
+of headers and return a collection of chain segments in a specific order. This order is the ascending order of the lowest block height
+in the segment. If we attach segments in such order, we guarantee that we will reconstruct the entire chain bundle, if the message
+prior to the splitting was a bundle, as demonstrated on the following illustration.
+
