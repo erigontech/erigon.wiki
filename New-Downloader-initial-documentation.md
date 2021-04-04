@@ -228,4 +228,18 @@ a member field of the header download process object. How does this detection ha
 of the persisted chain links with the highest block height, and then periodically check if they become connected to some
 non-persisted chain links. However, this would be inefficient. Instead, if we look at the table of 4 operations performed in
 the `ProcessSegment` function, we can notice that only `extendUp` and `connect` operations can create a situation where
-persisted link is connected to a non-persisted link. And this is where the `insertList` gets modified.
+persisted link is connected to a non-persisted link. And this is where (in the functions `extendUp` and `connect`) the `insertList` gets modified.
+What happens periodically is the call to the function `InsertHeaders` declared in the `turbo/stages/headerdownload/header_algos.go` file.
+This function attempts the iteration over `insertList`. It only considers the chain links that have been pre-verified (if the are
+below the `preverifiedHeight`) or otherwise it verifies them just before insertion. As mentioned earlier, this mechanism will change.
+Very likely, there will be another function, let's say `VerifyHeaders` that will iterate over `insertList` and issue asynchronous
+verification requests to the "Consensus Engine" for those headers that are not marked as `verified`. It is likely that chain links
+will need an extra field, let's say `verifyDeadline` that would contain the time when the previously issued verification request
+expires and a new one needs to be issued (to deal with potentially unreliable Consensus Engine). After such modification, the
+`InsertHeaders` function will not perform the header verification itself, but instead will simply expect the `verified` flag to be
+set for any header before it can get inserted into the database.
+If the header is selected for insertion, it gets removed from the `insertList`, and it also needs to be moved from non-persisted
+priority queue to persisted priority queue. This is where the `idx` member field is useful, because it allows invoking `heap.Remove(hd.linkQueue, link.idx)` to remove the chain link from the non-persisted priority queue regardless whether it is on the top or
+not. Note that if there is an error with insertion, the chain link gets removed from the non-persisted priority queue, but does not
+get added to the persisted priority queue. Perhaps it is a bug that it does not get removed from all data structures altogether.
+
