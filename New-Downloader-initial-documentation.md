@@ -267,3 +267,21 @@ Clique consensus (by declaring that "out-of-order" signed headers have difficult
 With the separation of Consensus Engine, this will need to change. Instead of relying on the notion of total difficulty, the insertion
 process will need to (asynchronously) ask the Consensus Engine to compare the existing "best header" with the new header to see if the new
 one is better than the "best". Most likely it will lead to further decomposition of the `FeedHeader` function.
+
+![Best header](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/programmers_guide/best-header.png)
+
+In the case if the new header is to become the best header, and important thing to calculate is so-called `forkingPoint`. On the illustration
+above, two cases of replacing of the best header are shown. The first is a trivial one, when the chain simply grows, and in this case
+the previous best header (parent of the new header) is the `forkingPoint` (although, technically, there is no forking). In the second case,
+there is actual forking, and the `forkingPoint` is found by traversing the headers from the new header via `ParentHash` "pointers", until
+a header currently belonging to the "best chain" (or in other words, "canonical chain") is found. The processing of this second case
+can be seen in the code of the `FeedHeader` function as the loop over `ancestor`, `ancestorHeight` and `ancestorHash`. As expected, the
+loop terminates upon the equality of the canonical hash of given height (`ch`) and the `ancestorHash`.
+
+If the best header is getting replaced, a couple of special records in the database get updated: `HeadHeaderHash` (hash of the "best header"),
+`StageProcess(stages.Headers)` - block number indicating how far the "Headers" stage has advanced. Also, `unwindPoint` member field of
+the `HeaderInserter` is being updated, so that at the end of the inserting a group of block, the "deepest" forking point is known, and
+this is where the unwinding of all stages will need to be performed.
+
+Regardless of whether the best header is replaced or not, two other database records are updated - total difficulty of the new header
+(this is likely to be moved to the Consensus Engine in the future), and the mapping of hash of the new header to its RLP encoding.
