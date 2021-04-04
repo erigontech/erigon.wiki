@@ -285,3 +285,12 @@ this is where the unwinding of all stages will need to be performed.
 
 Regardless of whether the best header is replaced or not, two other database records are updated - total difficulty of the new header
 (this is likely to be moved to the Consensus Engine in the future), and the mapping of hash of the new header to its RLP encoding.
+
+## Construction of the Headers Sync stage
+
+Now most of the parts necessary for the construction of the Headers Sync stage have been described. The code of the Headers Sync stage
+(not yet integrated into the default Staged Sync of turbo-geth, TODO will be posted further down) is in `eth/stagedsync/stage_headers_new.go`.
+As usual, a definition of a sync stage consists of two functions. The first function is invoked when the sync is moving in forward direction,
+i.e. when the block numbers are increasing. The second function is invoked only when there is unwinding (this is triggered when "best header"
+is replaced by a new header, which is not the direct descendant of the "best header", as illustrated earlier). For the Headers Sync stage,
+these two functions are `HeadersForward` and `HeadersUnwind`.
