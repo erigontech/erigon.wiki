@@ -243,3 +243,13 @@ priority queue to persisted priority queue. This is where the `idx` member field
 not. Note that if there is an error with insertion, the chain link gets removed from the non-persisted priority queue, but does not
 get added to the persisted priority queue. Perhaps it is a bug that it does not get removed from all data structures altogether.
 
+The actual insertion of the headers into the database is delegated to the function `hf` that is passed into `InsertHeaders` as an argument.
+This indirection exists for two reasons: to make `InsertHeaders` function smaller in size, and also to assist writing unit tests
+that do not necessarily need to insert anything into the database, but can keep headers ephemerally or simply do nothing.
+
+Since the `InsertHeaders` function is one of the two places where the number of persisted chain links can increase (another place is
+`RecordFromDb` function that is called once in the very beginning of the whole downloading process to read the initial set of
+persisted chan links from the database), at the end of this function there is code that enforces the limit on the persisted chain links
+in memory. Because there are no anchors below the "persisted links" line, and also the persisted link priority queue evicts the oldest
+links first, there is no need to adjust `next` fields on the parent links (parent links would have been evicted before children) or
+`links` field of the anchors (there are no anchors there), as it was done when limiting non-persisted chain links.
