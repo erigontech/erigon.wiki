@@ -223,3 +223,9 @@ insertion into the database should occur.
 
 ![Insert list](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/programmers_guide/insert-list.png)
 
+As shown in the illustration above, the chain links "eligible" for insertion are detected and added to the `insertList`, which is
+a member field of the header download process object. How does this detection happen? One way would be to somehow keep the record
+of the persisted chain links with the highest block height, and then periodically check if they become connected to some
+non-persisted chain links. However, this would be inefficient. Instead, if we look at the table of 4 operations performed in
+the `ProcessSegment` function, we can notice that only `extendUp` and `connect` operations can create a situation where
+persisted link is connected to a non-persisted link. And this is where the `insertList` gets modified.
