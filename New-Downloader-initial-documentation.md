@@ -253,3 +253,17 @@ persisted chan links from the database), at the end of this function there is co
 in memory. Because there are no anchors below the "persisted links" line, and also the persisted link priority queue evicts the oldest
 links first, there is no need to adjust `next` fields on the parent links (parent links would have been evicted before children) or
 `links` field of the anchors (there are no anchors there), as it was done when limiting non-persisted chain links.
+
+In the non-testing settings, the role of `hf` function passed to `InsertHeaders` for the actual insertion into the database, is played
+by the `FeedHeader` function of the `HeaderInserter` type (note it is different from `HeaderDownload` type that is used as a "receiver"
+for most other functions described earlier). The job of this function is to insert one header at a time. An object of type
+`HeaderInserter` has all the necessary context to perform this job. For example, its member field `batch` is effectively a database handle
+with some buffering attached to it (also called "mutation" sometimes). First of all, function `FeedHeader` tries to establish
+whether the newly presented header will affect what will be considered the "best header" (or in other words, "tip of the canonical chain").
+This could happen either due to adding a child header to the parent which was the "best header" (most common occurrence), or due to
+so-called reorg, where an alternative branch becomes the place of the "best header". Currently, this check for whether the new header will
+be the best header, is done by comparing "total difficulties", which is the concept taken from EtHash consensus, and "shoehorned" into
+Clique consensus (by declaring that "out-of-order" signed headers have difficulty 1, and "in-order" signed headers have difficulty 2).
+With the separation of Consensus Engine, this will need to change. Instead of relying on the notion of total difficulty, the insertion
+process will need to (asynchronously) ask the Consensus Engine to compare the existing "best header" with the new header to see if the new
+one is better than the "best". Most likely it will lead to further decomposition of the `FeedHeader` function.
