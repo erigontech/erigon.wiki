@@ -214,5 +214,12 @@ to be generalised into `verified` flag, when it happens.
 
 ## How the headers get inserted into the database?
 
+As mentioned earlier, chain links that have been inserted into the database (persisted) do not get immediately removed from memory,
+but some number of them stays until evicted. One reason to keep some of them around is to make sure that any branching occurring from
+the persisted links will be detected and processed correctly. Another reason to keep some of them around is that the persisted link
+with the highest block height serve as initiators for further insertions. Since persisted chain links have their `persisted` flag on,
+and non-persisted ones have their `persisted` flag off, the boundary between the values of this flag is used to determine when more
+insertion into the database should occur.
 
+![Insert list](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/programmers_guide/insert-list.png)
 
