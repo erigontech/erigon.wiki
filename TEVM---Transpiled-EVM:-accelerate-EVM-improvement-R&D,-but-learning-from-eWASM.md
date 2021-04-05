@@ -20,9 +20,24 @@ Here is a sample (not complete) list of features that EVM has, but TEVM would no
 1. Path-dependent I/O (state access). EVM is lacking intra-frame communication facilities, like Transient Storage (https://eips.ethereum.org/EIPS/eip-1153) that would be useful to implement things like mutexes. Instead, the contract storage is used for such things, and the relatively high cost of `SSTORE` and `SLOAD` operations led to the situation where the gas costs of these operations are highly variable dependening on what EVM was doing before (assuming some form of caching happening). This situation resembles "invisible" CPU caches creates a lot of drawback for various analysis and optimisations. In TEVM, there would instead be state accessing operations that have constant gas cost, and never assume any caching. In addition, there would be instructions for associative memory (more complex than EIP-1153, of course, to allow for namespaces and write protection where required) that can be used for caching.
 2. Pre-compiles. Precompiles were introduced as short-cuts mostly for compute-intensive cryptographic operations. Although they do solve important problem, the solution is far from elegant. Current idea is inspired by the work done on EVM384 and its generalisation, EVMn (where n - length of the word), to implement cryptography in TEVM.
 
-Features that TEVM would have that EVM does not, may include:
-1. Operation immediates, to allow more optimal implementation of cryptography, as well as static jumps.
-2. Priviledged operations (only available in the "system/kernel" mode), with the ability to perform state modifications that are forbidden in EVM, for example, changing the balances of the accounts. This may allow expressing things like mining reward in TEVM instead of hard-coding it into the consensus engine.
+Features that TEVM would have that EVM does not, may include the following
+
+### Operation immediates
+
+to allow more optimal implementation of cryptography, as well as static jumps.
+
+### Priviledged operations
+
+(only available in the "system/kernel" mode), with the ability to perform state modifications that are forbidden in EVM, for example, changing the balances of the accounts. This may allow expressing things like mining reward in TEVM instead of hard-coding it into the consensus engine.
+
+### Non-deterministic execution with "hints"
+
+This feature can take two forms. First form is useful for computations that are harder to perform than to verify. A good example of
+that is multiplicative inverse on finite fields, used in many cryptographic algorithms. It is relatively computationally intensive
+to calculate, but much less so to verify (you need to perform multiplication and check that the result is 1).
+
+Second form is useful for re-executing transactions that have already been executed by a miner.
+
 
 ## Path forward
 The most immediate use-case for TEVM is the separation of Consensus Engine. Here is the problem: if consensus engine is separated from the Core, we can image how such functions as `VerifyHeader` and `ChooseBestHeader`, or `SealHeader` would work. But there is another important function, let's call it `FinaliseBlock`. For EtHash, for example, this is where miner rewards get added. Since this needs to happen for every single block, and it is not clear how to make this work across the interface (because giving out mining reward requires write-access to the state). Currently the idea of the solution (not the easiest thing to do though) is to express "FinaliseBlock" as a piece of code. First thought was to express it in EVM. But EVM does not have instructions to simply `AddBalance` to an account. Using privileged TEVM code would help.
