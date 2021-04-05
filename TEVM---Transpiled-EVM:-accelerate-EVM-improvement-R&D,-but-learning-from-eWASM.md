@@ -86,13 +86,13 @@ which `LOAD` instructions do not provide.
 the transpiled fragment matches exactly the cost of `SSTORE` or `SLOAD`.
 7. `PSUBGAS <amount>` privileged instruction to remove specified amount of gas from the gas counter. Similar to the previous instruction.
 
-For simplicity, gas cost of privileged operation is set to 0, and can be figured out and changed once non-privileged version is introduced.
+For simplicity, gas cost of privileged operations is set to 0, and can be figured out and changed once non-privileged version is introduced.
 
 For unrolling `SSTORE` and `SLOAD`, the transient memory is used instead of the internal caching done by the EVM implementation.
 
 I might post the concrete example of unrolling here, when I get around to it. Developing this idea further, the same mechanism can be
 used to unroll other opcodes, like `BALANCE` and `EXTCODEHASH` etc, that unfortunately joined the set of ocodes with path-dependent
-gas cost. At the logical end of this process we may see a lot of special path-dependent logic which is currently "around" the EVM,
+gas cost. At the logical end of this process we may see a lot of special path-dependent logic which currently resides "around" the EVM,
 to be moved into the transpiler.
 
 ## Case study - structured control flow via abstract interpretation
