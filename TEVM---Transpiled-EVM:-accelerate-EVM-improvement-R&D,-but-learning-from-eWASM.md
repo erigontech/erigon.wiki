@@ -86,5 +86,22 @@ the transpiled fragment matches exactly the cost of `SSTORE` or `SLOAD`.
 
 For simplicity, gas cost of privileged operation is set to 0, and can be figured out and changed once non-privileged version is introduced.
 
+For unrolling `SSTORE` and `SLOAD`, the transient memory is used instead of the internal caching done by the EVM implementation.
+
+I might post the concrete example of unrolling here, when I get around to it. Developing this idea further, the same mechanism can be
+used to unroll other opcodes, like `BALANCE` and `EXTCODEHASH` etc, that unfortunately joined the set of ocodes with path-dependent
+gas cost. At the logical end of this process we may see a lot of special path-dependent logic which is currently "around" the EVM,
+to be moved into the transpiler.
+
+## Case study - structured control flow via abstract interpretation
+
+Here we can use the abstract interpretation code that exists in turbo-geth but not integrated into the actual workings of the sync or EVM.
+Currently, this static analysis is able to build Control Flow Graph successfully for 97% of deployed contracts. However, it is not
+yet able to determine how to generate code for structured control flow, i.e., where to insert subroutines and structures that look like
+`switch/case` statements. This requires some additional work. However, if this work is done, we can opportunistically add
+structured control flow instructions into TEVM and transpile as many existing contracts as we can. Note that initially, the high
+algorithmic cost of transpilation may be offset by the lazy transpilation, because TEVM will still retain dynamic jump instructions
+for a while (until the "Endgame" described below).
+
 ## Potential endgame
 If the development of TEVM, driven by use cases of modularity, optimisation, static analysis, goes well, it may reach the state where it is a virtual machine without pre-compiles, with fixed-cost instructions, and potentially some other nice things, like superior interpreter speed. At that point the question may arise about replacement of EVM with TEVM and Ethereum supporting TEVM natively, and then perhaps sun-setting EVM. Given the current change process in Ethereum, it is unlikely that serious improvements can make it into EVM in reasonable time. Instead, we can expect more and more modifications trying to balance backwards compatibility and some pressing need from application developers, and due to this balance being sub-optimal for the EVM architecture. Given the above, TEVM might be a much more realistic way to actually make real improvement in EVM at reasonable speed.
