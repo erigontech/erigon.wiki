@@ -99,7 +99,7 @@ Here we can use the abstract interpretation code that exists in turbo-geth but n
 Currently, this static analysis is able to build Control Flow Graph successfully for 97% of deployed contracts. However, it is not
 yet able to determine how to generate code for structured control flow, i.e., where to insert subroutines and structures that look like
 `switch/case` statements. This requires some additional work. However, if this work is done, we can opportunistically add
-structured control flow instructions into TEVM and transpile as many existing contracts as we can. Note that initially, the high
+structured control flow instructions (EIP-615) into TEVM and transpile as many existing contracts as we can. Note that initially, the high
 algorithmic cost of transpilation may be offset by the lazy transpilation, because TEVM will still retain dynamic jump instructions
 for a while (until the "Endgame" described below).
 
