@@ -69,7 +69,7 @@ When does the TEVM work in the "system" (priviledged) mode? So far two cases mak
 
 ## Case study - unrolling `SSTORE` and `SLOAD`
 
-The goal here is to transpile `SSTORE` and `SLOAD` EVM instructions into sequence of `TEVM` instruction that perform equivalent actions,
+The goal here is to transpile `SSTORE` and `SLOAD` EVM instructions into sequence of `TEVM` instructions that perform equivalent actions,
 and cost the same amount of gas in all cases, but have property that each TEVM generated TEVM instruction has a fixed (path independent)
 gas cost. Doing so requires introducing these kind of instructions:
 1. `CSTORE` - analog of `SSTORE`, but always costs 20k gas
