@@ -65,5 +65,26 @@ When does the TEVM work in the "system" (priviledged) mode? So far two cases mak
 2. When executing TEVM code given by consensus engine to be added at the block finalisation (mining rewards).
 3. When executing irregular state transitions (e.g. DAO hard fork).
 
+## Case study - unrolling `SSTORE` and `SLOAD`
+
+The goal here is to transpile `SSTORE` and `SLOAD` EVM instructions into sequence of `TEVM` instruction that perform equivalent actions,
+and cost the same amount of gas in all cases, but have property that each TEVM generated TEVM instruction has a fixed (path independent)
+gas cost. Doing so requires introducing these kind of instructions:
+1. `CSTORE` - analog of `SSTORE`, but always costs 20k gas
+2. `CLOAD` - analog of `SLOAD`, but always costs 2600 gas
+3. `PTCSTORE <arena>` - `P`rivileged `T`ransient `C`ontract-scope `STORE` - takes 1 immediate (1 byte long?) which is id of the arena. Different arenas are completely separate from each other. Non-generated code is non-privileged, therefore it cannot overwrite or read the
+values written by this instruction. The value written is transient because it only exists within 1 transaction. It is contract-scoped
+because values written in this way from different contracts, are completely separate. This instruction reads the location and the value
+from the stack and stores it into transient associative memory under specified arena and scope of currently executing contract.
+4. `PTCEXIST <arena>` takes location from the stack and pushes back 1 if the value in the transient associative memory for given arena
+and contract scope exists (has been written by `PTCSTORE` instruction). This instruction allows distinguishing zero from non-existent value,
+which `LOAD` instructions do not provide.
+5. `PTCLOAD <arena>` takes location from the stack and pushes the value from the transient associative memory, or zero if there is no value.
+6. `PADDGAS <amount>` privileged instruction to add specified amount of gas to the gas counter. Required to make sure gas cost of
+the transpiled fragment matches exactly the cost of `SSTORE` or `SLOAD`.
+7. `PSUBGAS <amount>` privileged instruction to remove specified amount of gas from the gas counter. Similar to the previous instruction.
+
+For simplicity, gas cost of privileged operation is set to 0, and can be figured out and changed once non-privileged version is introduced.
+
 ## Potential endgame
 If the development of TEVM, driven by use cases of modularity, optimisation, static analysis, goes well, it may reach the state where it is a virtual machine without pre-compiles, with fixed-cost instructions, and potentially some other nice things, like superior interpreter speed. At that point the question may arise about replacement of EVM with TEVM and Ethereum supporting TEVM natively, and then perhaps sun-setting EVM. Given the current change process in Ethereum, it is unlikely that serious improvements can make it into EVM in reasonable time. Instead, we can expect more and more modifications trying to balance backwards compatibility and some pressing need from application developers, and due to this balance being sub-optimal for the EVM architecture. Given the above, TEVM might be a much more realistic way to actually make real improvement in EVM at reasonable speed.
