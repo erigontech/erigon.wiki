@@ -39,6 +39,8 @@ to allow more optimal implementation of cryptography, as well as static jumps.
 
 ### Non-deterministic execution with "hints"
 
+Similar to https://www.cairo-lang.org/docs/how_cairo_works/cairo_intro.html#non-deterministic-computation
+
 This feature can take two forms. First form is useful for computations that are harder to perform than to verify. A good example of
 that is multiplicative inverse on finite fields, used in many cryptographic algorithms. It is relatively computationally intensive
 to calculate, but much less so to verify (you need to perform multiplication and check that the result is 1).
