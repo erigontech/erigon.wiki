@@ -1,3 +1,7 @@
+## Potential issue with deadlock or not unwinding
+After a while, the node stops doing anything, until is restarted. I did `kill -6` and the log is here:
+https://gist.github.com/AlexeyAkhunov/b5d26546942e5c4b10da3391c854cdb2
+
 ## Block body non-available
 
 This is a hypothetical situation where in the Block Bodies download stage, certain bodies are not available, even though headers for them were available. In such cases, block bodies download stage needs to be aborted, so that headers stage can figure out the reorg.
