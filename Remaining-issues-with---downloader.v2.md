@@ -15,7 +15,7 @@ Rinkeby, Aleut. Also move pre-verified headers from source files into `embed` fi
 
 Broadcasting was removed from the headers insertion logic, because it was creating lots of go-routines and overwhelm the machine. Broadcast can happen any the bodies download.
 
-## Save peer IDs that sent headers that ended up having un-available parents
+## Save peer IDs that sent headers that ended up having un-available parent
 
 When anchor expires after 10 tries to be extended down, it needs to generate penalty message for the peer that originated that anchor
 
