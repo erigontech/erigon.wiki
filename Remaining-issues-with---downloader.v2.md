@@ -1,6 +1,6 @@
 ## Potential issue with deadlock or not unwinding
-After a while, the node stops doing anything, until is restarted. I did `kill -6` and the log is here:
-https://gist.github.com/AlexeyAkhunov/b5d26546942e5c4b10da3391c854cdb2
+Deadlock issue was fixed, it was because txPool was not passed into the new staging sync and so it did not start the pool.
+Now the deadlock seems to be occurring quite frequently in the bodies download stage.
 
 ## Block body non-available
 
