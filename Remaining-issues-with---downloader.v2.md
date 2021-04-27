@@ -21,3 +21,6 @@ When anchor expires after 10 tries to be extended down, it needs to generate pen
 
 ## fire anchor extension queries from the function where anchor is either created, or extended down
 This will allow the headers to be fetched and form a chain while other stages are being executed (speeds up visibility of new blocks)
+
+## Add option to connect to external sentry(s)
+By default, embedded sentry is used, which in beginning will be option for most users.
