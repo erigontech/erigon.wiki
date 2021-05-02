@@ -11,7 +11,7 @@ Rinkeby, Aleut. Also move pre-verified headers from source files into `embed` fi
 
 ## Verifying uncles in the block bodies download
 
-## Broadcasting of blocks needs to be revisited
+## Broadcasting of blocks needs to be revisited (done)
 
 Broadcasting was removed from the headers insertion logic, because it was creating lots of go-routines and overwhelm the machine. Broadcast can happen any the bodies download.
 
@@ -19,7 +19,7 @@ Broadcasting was removed from the headers insertion logic, because it was creati
 
 When anchor expires after 10 tries to be extended down, it needs to generate penalty message for the peer that originated that anchor
 
-## fire anchor extension queries from the function where anchor is either created, or extended down
+## fire anchor extension queries from the function where anchor is either created, or extended down (in progress)
 This will allow the headers to be fetched and form a chain while other stages are being executed (speeds up visibility of new blocks)
 
 ## Add option to connect to external sentry(s)
