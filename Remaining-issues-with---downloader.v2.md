@@ -11,7 +11,4 @@ Rinkeby, Aleut. Also move pre-verified headers from source files into `embed` fi
 
 ## Verifying uncles in the block bodies download
 
-## Save peer IDs that sent headers that ended up having un-available parent
-
-When anchor expires after 10 tries to be extended down, it needs to generate penalty message for the peer that originated that anchor
-
+## Fix endianness of `uint256.Int` for the `Status` message from core to sentry.
