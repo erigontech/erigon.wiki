@@ -12,3 +12,5 @@ Rinkeby, Aleut. Also move pre-verified headers from source files into `embed` fi
 ## Verifying uncles in the block bodies download
 
 ## Fix endianness of `uint256.Int` for the `Status` message from core to sentry.
+
+## Event newBlockHeader is not sent
