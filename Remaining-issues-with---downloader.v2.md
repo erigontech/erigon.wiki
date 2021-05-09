@@ -15,3 +15,6 @@ Send empty responses instead of no response for `GetBlockHeaders` if data is not
 
 ## Slow bodies download
 Perhaps downloader is too aggressive (requesting 1024 block bodies per request, instead of max 128, like old download)
+
+## Internal sentry creates `nodes_` directories outside of `matador`
+It tries to create it in the current dir
