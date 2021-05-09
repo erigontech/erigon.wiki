@@ -9,3 +9,6 @@ Rinkeby, Aleut. Also move pre-verified headers from source files into `embed` fi
 
 
 ## Event newBlockHeader is not sent
+
+## Implement checkpoint challenge
+Send empty responses instead of no response for `GetBlockHeaders` if data is not available
