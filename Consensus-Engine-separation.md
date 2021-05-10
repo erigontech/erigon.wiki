@@ -1,6 +1,6 @@
 ## Validation of headers
 
-![](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/programers_guide/Consensus-Engine-Page-1.png)
+![](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/Consensus-Engine-Page-1.png)
 
 ## Validation of block (EtHash)
 
