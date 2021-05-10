@@ -4,10 +4,12 @@
 
 ## Validation of block (EtHash)
 
+![](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/Consensus-Engine-Page-4.png)
+
 ## Use of smart contract state for Consensus Engine
 
-![](Consensus Engine-Page-2.png)
+![](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/Consensus-Engine-Page-2.png)
 
 ## Solution for Staged sync
 
-![](Consensus Engine-Page-3.png)
+![](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/Consensus-Engine-Page-3.png)
