@@ -15,3 +15,6 @@ Perhaps downloader is too aggressive (requesting 1024 block bodies per request, 
 
 ## Internal sentry creates `nodes_` directories outside of `matador`
 It tries to create it in the current dir
+
+## When header download stage is interrupted, often it does not complete on the restart and goes to stage 2
+This behaviour is incorrect
