@@ -10,9 +10,6 @@ Rinkeby, Aleut. Also move pre-verified headers from source files into `embed` fi
 
 ## Event newBlockHeader is not sent
 
-## Implement checkpoint challenge
-Send empty responses instead of no response for `GetBlockHeaders` if data is not available (this might not be an issue, but just an artefact of rust-sentry)
-
 ## Slow bodies download
 Perhaps downloader is too aggressive (requesting 1024 block bodies per request, instead of max 128, like old download)
 
