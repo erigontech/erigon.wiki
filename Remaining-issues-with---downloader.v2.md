@@ -17,3 +17,5 @@ It tries to create it in the current dir
 
 ## Parallel header verification
 
+## Stage 1 appears to be stuck when it is not
+It spends a lot of time in `InsertHeaders` function, verifying PoW, but does not print progress. It appears to the users that it is stuck, though it eventually completes.
