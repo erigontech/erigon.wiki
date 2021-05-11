@@ -36,3 +36,22 @@ Being partial order, fork choice rule is:
 Core is asking the Consensus Engine to infer the relation between given headers, and perform topological sort.
 
 ![](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/Consensus-Engine-Page-5.png)
+
+## Finalisation Code
+When the verification results in `Valid` message from Consensus Engine to the Core, an extra field `Finalisation Code` is attached.
+This code is expresses in an extension of EVM, which is currently called TEVM, and it needs to be run at the end of processing of
+the corresponding block (where there is access to the state etc.). For example, for assigning mining reward, the following very generic code can be finalisation code can be sent:
+
+```
+PUSH32 <block reward>
+COINBASE
+ADDBALANCE
+```
+
+Note that EVM does not have `ADDBALANCE` opcode, this would be part of TEVM extension, and this particular opcode would be run in
+a privileged mode only (meaning that only system parts like Consensus Engine and Transpiler may emit this code, but no user code with
+such code will be able to run).
+Similarly, EVM lacks introspection of uncles attached to the block. With extension allowing for that, the code above can be made
+to also add uncle rewards.
+In other consensus algorithms, the Finalisation code can be made to issue POS rewards, do slashing, etc., and it may either be
+very specific for every header or block, or parametrised via using extension opcodes in TEVM.
