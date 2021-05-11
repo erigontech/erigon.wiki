@@ -55,3 +55,9 @@ Similarly, EVM lacks introspection of uncles attached to the block. With extensi
 to also add uncle rewards.
 In other consensus algorithms, the Finalisation code can be made to issue POS rewards, do slashing, etc., and it may either be
 very specific for every header or block, or parametrised via using extension opcodes in TEVM.
+
+## Notes from Dragan
+
+Hello, for consensus engine in OE there is main abstraction that all Engines implement: https://github.com/openethereum/openethereum/blob/32d8b5487a6fc12c8295ebf9833c74857f5e7354/crates/ethcore/src/engines/mod.rs#L304
+And few months ago I wanted to see where and who is using engine and while doing that came up with this document: https://docs.google.com/spreadsheets/d/1gzkq_m7rHZKP7tPDyJiBykDjPgV8BCgiEwSZ35Zx3ho/edit?usp=sharing
+maybe it can be useful for AuRa
