@@ -4,11 +4,22 @@
 
 ## Validation of uncles (EtHash)
 
+To the best of our knowledge, EtHash is the only algorithm where this functionality is required. But something similar
+may come up with DAG-based algorithms, where headers have more than just a parent, but also alternative ancestors.
+In that case, a lot of the interface may need to be generalised accordingly.
+
 ![](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/Consensus-Engine-Page-4.png)
 
 ## Use of smart contract state for Consensus Engine
 
 ![](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/Consensus-Engine-Page-2.png)
+
+In algorithms like AuRa (Authority Round), verification of headers requires access to the state of
+smart contracts (where, for example, set of validators is stored), as well as emitted events
+(requests for inducting new validators). In order to accommodate this, we would introduce another
+message type from Consensus to Core.
+
+![](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/Consensus-Engine-Page-6.png)
 
 ## Solution for Staged sync
 
