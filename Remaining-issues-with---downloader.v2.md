@@ -7,11 +7,6 @@ Rinkeby, Aleut. Also move pre-verified headers from source files into `embed` fi
 
 ## Verifying uncles in the block bodies download
 
-## Event newBlockHeader is not sent
-
-## Internal sentry creates `nodes_` directories outside of `datadir`
-It tries to create it in the current dir
-
 ## Parallel header verification
 Once download is past pre-verified headers, it starts verification header by header, in a single go-routine. Perhaps it is alright though.
 
