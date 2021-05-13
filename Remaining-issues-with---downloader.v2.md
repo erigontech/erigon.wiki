@@ -24,3 +24,8 @@ Disk storage enabled for ethash DAGs     dir=/home/chase/.local/share/tg-ethash
 ## Storage mode is hard-coded to default
 
 ## vmConfig for Stage5 is hardcoded to always produce receipts
+
+## Panic after unwind (sometimes)
+https://github.com/ledgerwatch/turbo-geth/issues/1926
+
+Restart allows you to proceed though
