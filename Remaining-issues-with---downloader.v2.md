@@ -29,3 +29,8 @@ Disk storage enabled for ethash DAGs     dir=/home/chase/.local/share/tg-ethash
 https://github.com/ledgerwatch/turbo-geth/issues/1926
 
 Restart allows you to proceed though
+
+## 1 block delay in reporting new headers to the RPC daemon
+
+the problem is that in the v1 system, the last stage (Finish), which reports the new header to RPC daemon, is running AFTER the DB transaction commit that includes all previous stages, more importantly, the exec stage. For v2, Finish runs in the same transaction, but it queries the progress of exec stage using Database handle, and not tx handle, so it ends up reporting it only at the next cycle
+the fix would be to use tx handle. This, however, will introduce the possibility of a race, RPC daemon can query the new block before tx is commited. But we can fix that too
