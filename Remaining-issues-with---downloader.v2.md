@@ -2,8 +2,8 @@
 
 This is a hypothetical situation where in the Block Bodies download stage, certain bodies are not available, even though headers for them were available. In such cases, block bodies download stage needs to be aborted, so that headers stage can figure out the reorg.
 
-## Support for remaining test networks
-Rinkeby, Aleut. Also move pre-verified headers from source files into `embed` files.
+## Move pre-verified headers from source files into `embed` files.
+Also make the files binary to reduce the space in the repository
 
 ## Verifying uncles in the block bodies download
 
