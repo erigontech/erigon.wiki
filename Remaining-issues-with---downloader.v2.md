@@ -21,8 +21,6 @@ Disk storage enabled for ethash DAGs     dir=/home/chase/.local/share/tg-ethash
 
 ## Batch size is hard-coded to 512Mb
 
-## Storage mode is hard-coded to default
-
 ## vmConfig for Stage5 is hardcoded to always produce receipts
 
 ## Panic after unwind (sometimes)
