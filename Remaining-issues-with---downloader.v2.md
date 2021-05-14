@@ -18,10 +18,6 @@ Current hunch is that slowdown may be caused by transaction pool activation not 
 Disk storage enabled for ethash DAGs     dir=/home/chase/.local/share/tg-ethash
 ```
 
-## Batch size is hard-coded to 512Mb
-
-## vmConfig for Stage5 is hardcoded to always produce receipts
-
 ## Panic after unwind (sometimes)
 https://github.com/ledgerwatch/turbo-geth/issues/1926
 
