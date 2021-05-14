@@ -11,8 +11,7 @@ Also make the files binary to reduce the space in the repository
 Once download is past pre-verified headers, it starts verification header by header, in a single go-routine. Perhaps it is alright though.
 
 ## Stage5 seems to be slower
-The only explanation I have for now is that download.v2 keeps building header chain in memory while the other stages are working. Perhaps we should turn it off for the initial cycle, because it would be wasteful in most cases. I will do that. But generally, this background chain building (together with remembering blocks coming via NewBlock messages) ensures very quick turn-around through stage1 and stage2 in the fully-synced state. When staged sync comes back to the stage1, in most cases, the header chain and all the bodies will already be loaded
-that is by design to make download.v2 quicker to react to the new blocks, especially if there is good peer connectivity
+Current hunch is that slowdown may be caused by transaction pool activation not after the initial cycle, but before it.
 
 ## Printing messages about ethash caches
 ```
