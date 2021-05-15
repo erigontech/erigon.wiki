@@ -27,3 +27,7 @@ Restart allows you to proceed though
 ```
 ERROR[05-14|09:52:59.951] Failed to derive block receipts fields   hash="a12770…13d6b8" number=2207586  err="transaction and senders count mismatch"
 ```
+
+## High memory usage in Stage3, remaining high in later stages
+
+## When a stage is interrupted, next stage is started but without progress
