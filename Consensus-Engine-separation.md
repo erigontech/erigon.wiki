@@ -61,3 +61,13 @@ very specific for every header or block, or parametrised via using extension opc
 Hello, for consensus engine in OE there is main abstraction that all Engines implement: https://github.com/openethereum/openethereum/blob/32d8b5487a6fc12c8295ebf9833c74857f5e7354/crates/ethcore/src/engines/mod.rs#L304
 And few months ago I wanted to see where and who is using engine and while doing that came up with this document: https://docs.google.com/spreadsheets/d/1gzkq_m7rHZKP7tPDyJiBykDjPgV8BCgiEwSZ35Zx3ho/edit?usp=sharing
 maybe it can be useful for AuRa
+
+## Implementation
+
+1. There are a few AuRa-based chain: Kovan, Sokol, xDAI (POS DAO)
+2. We take Sokol as the first example, because Kovan has WASM contracts.
+3. Re-add `eth/65` to `--download.v2` (messages with RequestID)
+4. Connect to Sokol network from TG with `--download.v2`
+5. Add `seal` into the header structure to parse header. Once it is done, we will see the signatures.
+6. Implement finality rule using signatures.
+7. ....
