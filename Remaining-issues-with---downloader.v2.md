@@ -18,11 +18,6 @@ Current hunch is that slowdown may be caused by transaction pool activation not 
 Disk storage enabled for ethash DAGs     dir=/home/chase/.local/share/tg-ethash
 ```
 
-## Panic after unwind (sometimes)
-https://github.com/ledgerwatch/turbo-geth/issues/1926
-
-Restart allows you to proceed though
-
 ## Errors when responding to receipt requests (not only for v2)
 ```
 ERROR[05-14|09:52:59.951] Failed to derive block receipts fields   hash="a12770…13d6b8" number=2207586  err="transaction and senders count mismatch"
