@@ -25,6 +25,3 @@ ERROR[05-14|09:52:59.951] Failed to derive block receipts fields   hash="a12770â
 
 ## High memory usage in Stage3, remaining high in later stages
 
-## Two ENR being created
-tg creates two ENRs because it starts P2P stack twice: once as sentry `download.NewSentryServer()` and once as usual `tg.Serve()`
-
