@@ -25,5 +25,3 @@ ERROR[05-14|09:52:59.951] Failed to derive block receipts fields   hash="a12770â
 
 ## High memory usage in Stage3, remaining high in later stages
 
-## Stage3 is now performed as a single DB transaction - cancellation means you have to start from the beginning
-
