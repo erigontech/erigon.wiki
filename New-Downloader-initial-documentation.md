@@ -171,7 +171,8 @@ While `findLink` function finds the highest matching links in the existing bundl
 `findAnchor` function finds a pair `(anchor; link)` where anchor's hash is equal to the links's header's hash.
 
 Looking at the `ProgressSegment` function further, it can be seen that, depending on what `findLink` and `findAnchor` functions
-return, there can be 4 cases, called `connect`, `extendDown`, `extendUp`, and `newAnchor`. These cases are shown schematically on
+return, there can be 5 cases, called `connect`, `extendDown`, `extendUp`, and `newAnchor` (this includes two different cases,
+but was not yet refactored out in the code). These cases are shown schematically on
 the following illustration:
 
 ![Process segment table](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/programmers_guide/process-segement-table.png)
@@ -179,6 +180,10 @@ the following illustration:
 Note that the illustration assumes that the new chain segment is already "trimmed" correctly (meaning that the headers already
 present are detected and removed) before applying one of these 4 functions. Such trimming is performed based on the second
 return values from the functions `findAnchor` (returns `start` index for trimming) and `findLink` (returns `end` index for trimming).
+
+As mentioned above, `newAnchor` function handles two distinct cases. In the first case, a new anchor is indeed created. In the
+second case, the chain segment is attached to the existing anchor. It is distinct from `extendUp` case, where the new chain
+segment is attached to a link, not to an anchor.
 
 Once the new segment is applied to the existing chain bundles, the rest of the `ProcessSegment` function is dedicated to
 removing excessive non-persisted chain links (it makes sense because the beginning of `ProcessSegment` function is the only
