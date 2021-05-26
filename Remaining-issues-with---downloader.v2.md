@@ -10,8 +10,7 @@ Also make the files binary to reduce the space in the repository
 ## Parallel header verification
 Once download is past pre-verified headers, it starts verification header by header, in a single go-routine. Perhaps it is alright though.
 
-## Stage5 seems to be slower
-Current hunch is that slowdown may be caused by transaction pool activation not after the initial cycle, but before it.
+## Stage7 (execution) seems to be slower
 
 ## Printing messages about ethash caches
 ```
@@ -26,3 +25,7 @@ ERROR[05-14|09:52:59.951] Failed to derive block receipts fields   hash="a12770â
 ## High memory usage in Stage3, remaining high in later stages
 
 ## Stage3 has unpredictable/volatile duration
+
+## Sometimes stage1 gets stuck while still downloading preverified headers
+most probably due to a bug with marking of preverified links
+
