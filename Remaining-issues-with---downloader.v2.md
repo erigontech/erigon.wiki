@@ -12,12 +12,12 @@ Once download is past pre-verified headers, it starts verification header by hea
 
 ## Stage7 (execution) seems to be slower
 
-## Printing messages about ethash caches
+## [done] Printing messages about ethash caches 
 ```
 Disk storage enabled for ethash DAGs     dir=/home/chase/.local/share/tg-ethash
 ```
 
-## Errors when responding to receipt requests (not only for v2)
+## [done] Errors when responding to receipt requests (not only for v2)
 ```
 ERROR[05-14|09:52:59.951] Failed to derive block receipts fields   hash="a12770…13d6b8" number=2207586  err="transaction and senders count mismatch"
 ```
