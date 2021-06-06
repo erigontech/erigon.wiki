@@ -5,24 +5,10 @@ This is a hypothetical situation where in the Block Bodies download stage, certa
 ## Move pre-verified headers from source files into `embed` files.
 Also make the files binary to reduce the space in the repository
 
-## Verifying uncles in the block bodies download
-
 ## Parallel header verification
 Once download is past pre-verified headers, it starts verification header by header, in a single go-routine. Perhaps it is alright though.
 
 ## Stage7 (execution) seems to be slower
-
-## [done] Printing messages about ethash caches 
-```
-Disk storage enabled for ethash DAGs     dir=/home/chase/.local/share/tg-ethash
-```
-
-## [done] Errors when responding to receipt requests (not only for v2)
-```
-ERROR[05-14|09:52:59.951] Failed to derive block receipts fields   hash="a12770…13d6b8" number=2207586  err="transaction and senders count mismatch"
-```
-
-## High memory usage in Stage3, remaining high in later stages
 
 ## Stage3 has unpredictable/volatile duration
 
