@@ -15,3 +15,5 @@ tx_hash => transaction
 
 ## Send notifications about new pending transactions
 There are RPC methods that allow subscribing to new pending transactions. First of all, we need to define what "new pending" transaction means. Our current understanding of this terminology is illustrated below.
+
+![](https://github.com/ledgerwatch/turbo-geth/blob/devel/docs/tx-types.png)
