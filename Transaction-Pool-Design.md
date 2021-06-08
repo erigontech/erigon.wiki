@@ -1,4 +1,4 @@
-# Functionality of transaction Pool
+# Functionality of Transaction Pool
 Starting point of the design is the description of various functions that transaction pool needs to perform
 
 ## Respond to tx fetch requests from network peers
