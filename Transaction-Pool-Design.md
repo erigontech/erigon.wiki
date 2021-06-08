@@ -18,5 +18,5 @@ There are RPC methods that allow subscribing to new pending transactions. First 
 
 ![](https://github.com/ledgerwatch/turbo-geth/blob/devel/docs/tx_types.png)
 
-Out of all transaction arriving at the pool, there are those that are valid on the current state. Good test for those is: "If we could produce a block with unlimited block gas limit, which transactions could we include?". This set of transactions is shown as light green circle.
+Out of all transaction arriving at the pool, there are those that are valid on the current state. Good test for those is: "If we were to produce a block with unlimited block gas limit, as large as possible, which transactions would we include?". This set of transactions is shown as light green circle.
  
