@@ -1,0 +1,16 @@
+# Functionality of transaction Pool
+Starting point of the design is the description of various functions that transaction pool needs to perform
+
+## Respond to tx fetch requests from network peers
+As part of `eth/65` protocol, there are messages `GetPooledTransactions` (there is also variant `GetPooledTransactions66` that contains `RequestID`) that other peers can send to our node. These messages contain a list of transaction hashes. Our node is expected to reply with the list of transaction "bodies" (up to certain limit of reply message size). In order to compose such reply, tx pool needs to have function:
+```
+tx_hash => transaction
+```
+
+## JSON RPC request asking for transaction by hash
+RPC method `eth_getTransactionByHash` first looks the given hash up in the database, in the TxLookup index. If nothing found, it queries the tx pool for this hash. To respond to such query, tx pool needs the same function as above:
+```
+tx_hash => transaction
+```
+
+## Send notifications about new pending transactions
