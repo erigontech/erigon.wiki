@@ -17,3 +17,6 @@ tx_hash => transaction
 There are RPC methods that allow subscribing to new pending transactions. First of all, we need to define what "new pending" transaction means. Our current understanding of this terminology is illustrated below.
 
 ![](https://github.com/ledgerwatch/turbo-geth/blob/devel/docs/tx_types.png)
+
+Out of all transaction arriving at the pool, there are those that are valid on the current state. Good test for those is: "If we could produce a block with unlimited block gas limit, which transactions could we include?". This set of transactions is shown as light green circle.
+ 
