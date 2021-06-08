@@ -49,3 +49,6 @@ We can express this as a function
 => pending_pool, queued_pool
 ```
 
+## Select transaction for mining
+
+Local transactions (injected by JSON RPC methods into the node) get priority over "remote" transactions.
