@@ -39,3 +39,13 @@ We can express this function this way perhaps:
 transaction, pending_pool, queued_pool => pending_pool', queued_pool' bool
 ```
 Given a transaction and pending pool, this function produces modified pending pool or modified queued pool, as well as indication whether this transaction was added to the pending pool, in which case a notification needs to be sent.
+
+## Retrieve pending and queued transaction
+
+There are couple of RPC requests, such as `txpool_content` and `txpool_inspect` in go-ethereum, and `parity_pendingTransactions`, and `parity_allTransactions` open ethereum that require enumeration of pending and queued pools (dark green and red circles respectively).
+
+We can express this as a function
+```
+=> pending_pool, queued_pool
+```
+
