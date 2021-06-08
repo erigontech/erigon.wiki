@@ -19,4 +19,10 @@ There are RPC methods that allow subscribing to new pending transactions. First 
 ![](https://github.com/ledgerwatch/turbo-geth/blob/devel/docs/tx_types.png)
 
 Out of all transaction arriving at the pool, there are those that are valid on the current state. Good test for those is: "If we were to produce a block with unlimited block gas limit, as large as possible, which transactions would we include?". This set of transactions is shown as light green circle.
+
+Transactions that are not valid on the current state, can be split further into three categories. Firstly, those that will never become valid
+unless there is some chain reorg. Secondly, those that may potentially become valid later. It can be because of their nonce that is too large, or because the balance currently on the sender account is deemed insufficient to pay for gas. These transactions are shown as pink circle.
+
+
+ 
  
