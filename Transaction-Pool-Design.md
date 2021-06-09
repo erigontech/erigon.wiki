@@ -70,4 +70,14 @@ Here, the requirement is that transactions received from other peers via "gossip
 transaction, pending_pool, queued_pool => pending_pool', queued_pool' bool
 ```
 
+## Remove all mined transactions from the pool
+When a block gets completely imported and it is deemed as "the best" block at its block height, all the transactions in that block need to be removed from the transaction pool, because they cannot be included twice (it will be prevented by the incrementing nonce rule). This functionality can be described as:
+
+```
+tx_hashes, pending_pool, queued_pool, local_transactions => pending_pool`, queued_pool`, local_transactions`
+```
+
+where modified pending pool and queued pool, and local transactions do not contain given transaction hashes anymore.
+
+### Reinject transactions into the transaction pool on unwinding a block
 
