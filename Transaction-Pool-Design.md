@@ -79,5 +79,11 @@ tx_hashes, pending_pool, queued_pool, local_transactions => pending_pool`, queue
 
 where modified pending pool and queued pool, and local transactions do not contain given transaction hashes anymore.
 
-### Reinject transactions into the transaction pool on unwinding a block
+## Reinject transactions into the transaction pool on unwinding a block
+This can be thought of a reverse operation from the one described before. When a block that was deemed "the best" of its height, is no longer deemed "the best", the transactions contained in it, are now viable for inclusion in other blocks, and therefore should be returned into the transaction pool. We can describe this function as:
 
+```
+transactions, pending_pool, queued_pool => pending_pool`, queued_pool`
+```
+
+An interesting note here is that if the block contained any transactions local to the node, by being first removed from the pool (from the "local" part of it), and then re-injected, they effective lose their priority over the "remote" transactions. In order to prevent that, somehow the fact that certain transactions were local, needs to be remembered for some time (up to some "immutability threshold")
