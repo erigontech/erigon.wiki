@@ -62,4 +62,12 @@ We can describe this function as:
 
 ## Relaying transactions to other network peers
 
+Note that this functionality appears to be broken in the current implementation, i.e. pending transactions are not getting relayed.
+
+Here, the requirement is that transactions received from other peers via "gossip" messages, which are `Transactions` and `NewPooledTransactionHashes`, are relayed further. However, not all received transactions should be relayed. In order to prevent the node from becoming a part traffic amplification attacks on the network (where non-viable transactions are produced and relayed around the network, consuming bandwidth but never getting mined), only transactions from pending pool should be relayed. This requirement makes this particular function similar to the function of sending notifications about new pending transactions, i.e:
+
+```
+transaction, pending_pool, queued_pool => pending_pool', queued_pool' bool
+```
+
 
