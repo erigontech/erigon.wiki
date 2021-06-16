@@ -94,4 +94,7 @@ pool get refreshed relatively quickly, then the benefit of persistence for this 
 
 On the other hand, if valid transactions are persisted in an append-only storage with some extra metadata, for example, time of arrival,
 this could be a powerful feature for historical data analysis. If such functionality is easy to enable, it should be provided.
- 
+
+## Changes for EIP-1559
+
+![](https://github.com/ledgerwatch/turbo-geth/blob/devel/docs/Pool-eip1559.png)
