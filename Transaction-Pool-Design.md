@@ -87,3 +87,11 @@ transactions, pending_pool, queued_pool => pending_pool`, queued_pool`
 ```
 
 An interesting note here is that if the block contained any transactions local to the node, by being first removed from the pool (from the "local" part of it), and then re-injected, they effective lose their priority over the "remote" transactions. In order to prevent that, somehow the fact that certain transactions were local, needs to be remembered for some time (up to some "immutability threshold")
+
+## Question about persistence of the transactions
+In the current implementation, transactions from the pool are persisted upon graceful shutdown. Upon restart, they are recovered and used for reducing the amount of reconciliation that is done via `eth/65` pooled transactions. However, if we assume that transactions in the
+pool get refreshed relatively quickly, then the benefit of persistence for this particular purpose becomes uncertain.
+
+On the other hand, if valid transactions are persisted in an append-only storage with some extra metadata, for example, time of arrival,
+this could be a powerful feature for historical data analysis. If such functionality is easy to enable, it should be provided.
+ 
