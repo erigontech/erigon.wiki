@@ -98,3 +98,7 @@ this could be a powerful feature for historical data analysis. If such functiona
 ## Changes for EIP-1559
 
 ![](https://github.com/ledgerwatch/turbo-geth/blob/devel/docs/Pool-eip1559.png)
+
+With the EIP-1559, there are a few changes to the transaction pool model described above. Now it is possible for transactions to
+become executable or not without any changes to the sender's balance or nonce. This is because there is a rule that `feeCap` of a transaction needs to be no less than `baseFee` of the block, for the transaction to be includable.
+Another change is that under rules of EIP-1559, transaction needs to have the balance of at least `feeCap x gasLimit`, to be includable.
