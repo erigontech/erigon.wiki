@@ -16,15 +16,11 @@ Badger (and all LSM-based DBs) has background compaction. It's good for some pro
 
 In Erigon we eliminated most of concurrency (goroutines) for many reasons (too many things happening at the same time). We found that modern SSD (and NVMe) are still pretty bad with concurrent writes - they are way better than HDD, but sequential read is still order of magnitude faster than random reads. Meaning 1 thread touching disk vs 2 threads touching disk - can show 10x degradation.
 
-How this applies to us:
+_How does this apply to us?_
 
-We moved to control all disk touches. Now we don't really care about "how much WPS database can handle" because now we can fit all writes into 1 write transaction. Doesn't matter if it happens once per 10 minutes or once per 1 second - as long as it's not thousands of parallel WPS. In LMDB 1 write transaction is equal to 1 fsync syscall - all writes during transaction are happening in RAM.
+**We removed parallel writes and moved to control all disk touches**. Now we don't really care about "how much WPS database can handle" because now we can fit all writes into 1 write transaction. Doesn't matter if it happens once per 10 minutes or once per 1 second - as long as it's not thousands of parallel WPS. In LMDB 1 write transaction is equal to 1 fsync syscall - all writes during transaction are happening in RAM.
 
-Erigon has no parallel writes now.
-
-LMDB by default is for case when DB<RAM - but if tweak settings well (e.g. need NoReadahead flag if your DB>RAM, etc...) then it perform very well.
-
-LSM databases (Badger, LevelDB) are slower on average for random reads, and that read times are more volatile. B+tree is faster and more predictable for random reads. LSM databases are great when you need to read large sequential ranges of data, which is not our case.
+LSM databases (Badger, LevelDB) are slower on average for random reads, and that read times are more volatile. B+tree is faster and more predictable for random reads.
 
 # Why not BoltDB?
 
