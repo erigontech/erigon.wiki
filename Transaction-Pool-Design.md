@@ -139,3 +139,23 @@ The rules above need to be checked once either a new transaction has appeared (i
 
 ### How is `SubPool` ephemeral field calculated?
 It is quite easy to imagine how to calculate the bits 1 and 4 of the `SubPool` (minimum fee requirement and dynamic fee requirement). But it is not obvious how to calculate bits 2 and 3 (absence of nonce gaps and sufficient balance).
+
+We introduce another couple of data structures alongside the sub pools. First will simply map address of an account to a `senderId`. Here, `senderId` would be `uint64` for convenience:
+```
+senderIds :: address => senderId
+```
+
+Another data structure is a mapping of sender Id to:
+1. Account balance in the current state (before pending block)
+2. Account nonce in the current state (before pending block)
+3. Sorted map of `nonce => transaction_record`
+
+So this structure looks like:
+```
+senders :: senderId => { state_balance; state_nonce; nonce =>(sorted) transaction_record }
+```
+
+Here, `transaction_record` is a pointer to a piece of data that represent a transaction in one of the sub-pools.
+Data structure `senders` allows us to react on the following events and modify the ephemeral field `SubPool` inside `transaction_record`:
+1. New best block arrives, which potentially changes the balance and the nonce of some senders. We use `senderIds` data structure to find relevant `senderId` values, and then use `senders` data structure to modify `state_balance` and `state_nonce`, potentially remove some elements (if transaction with some nonce is included into a block), and finally, walk over the transaction records and update `SubPool` fields depending on the actual presence of nonce gaps and what the balance is.
+2. New transaction arrives, and it may potentially replace existing one, shifting the 
