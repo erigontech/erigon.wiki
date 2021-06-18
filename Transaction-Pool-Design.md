@@ -126,3 +126,11 @@ Worst data structures serve to restrict the size of a subpool. The restriction c
 Best data structures for yellow and red subpools serve to promote transactions to higher pools. Best data structure in the green pool allows selection of a sub-set of highest priority transactions for the purposes of composing a block (mining or pending block API).
 
 The "tubes" (thick arrows) between the pools show how transactions move between the pools. Below are the rules of such movements:
+1. If top element in the worst green queue has `SubPool` != `0b1111` (binary), it needs to be removed from the green pool. If `SubPool` < `0b1000` (not satisfying minimum fee), discard. If `SubPool` == `0b1110`, demote to the yellow pool, otherwise demote to the red pool.
+2. If top element in the worst green queue has `SubPool` == `0b1111`, but there is not enough room in the pool, discard.
+3. If the top element in the best yellow queue has `SubPool` == `0b1111`, promote to the green pool.
+4. If the top element in the worst yellow queue has `SubPool` != `0x1110`, it needs to be removed from the yellow pool. If `SubPool` < `0b1000` (not satisfying minimum fee), discard. Otherwise, demote to the red pool.
+5. If the top element in the worst yellow queue has `SubPool` == `0x1110`, but there is not enough room in the pool, discard.
+6. If the top element in the best red queue has `SubPool` == `0x1110`, promote to the yellow pool. If `SubPool` == `0x1111`, promote to the green pool.
+7. If the top element in the worst red queue has `SubPool` < `0b1000` (not satisfying minimum fee), discard.
+8. If the top element in the worst red queue has `SubPool` >= `0b100`, but there is not enough room in the pool, discard.
