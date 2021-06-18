@@ -229,3 +229,6 @@ Tx 3 (effectiveTip 9)
 ```
 
 In fact, the ordering stays the same, but the `effectiveTip` changes. Still this ordering is consistent, and is compatible with enforcing strict ordering of nonces.
+
+All three of these ephemeral fields: cumulative required balance, minimum fee cap and minimum tip, are recalculated upon arrival of new transactions from a certain sender, by walking the corresponding sorted map in the `senders` data structure.
+
