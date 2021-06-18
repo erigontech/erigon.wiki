@@ -166,4 +166,12 @@ The field `SubPool` is only one part of the ordering function, the part that can
 1. In the green sub pool, any part of the sorted "best" structure, as long as it starts from the best transaction, can be taken and inserted in the block. Given sufficient gas limit in that block, all transactions taken in that way, must be includable. In particular, it means that strict nonce ordering of transactions from the same sender must be observed. Also, there needs to be enough balance in the sender's account to guarantee payment for `gasLimit x feeCap + transferred_value` for every transaction.
 2. In all sub pools, transactions with least priority need to show up on the top of the "worst" priority queues.
 
+To satisfy the first objective, we need to another three ephemeral fields in each transactions.
 
+Firstly, the cumulative required balance. It is the sum of `gasLimit x feeCap + transferred_value` for the transaction in question and all transactions from the sender that are required to be included before. The reason to have this field is to make sure we do not need to update every transaction when their sender balance change.
+
+Secondly, the minimum `feeCap` for the transaction in question and all transactions from the sender that are required to be included before. This minimum value, and not the `feeCap` of the transaction in question is used for ordering.
+
+Thirdly, the minimum `tip` for the transaction in question and all transactions from the sender that are required to be included before. This minimum value, and not the `tip` of the transaction in question, is used for ordering.
+
+To illustrate the use of the fields described above, let us take an example.
