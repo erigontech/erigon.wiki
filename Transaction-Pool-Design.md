@@ -174,4 +174,21 @@ Secondly, the minimum `feeCap` for the transaction in question and all transacti
 
 Thirdly, the minimum `tip` for the transaction in question and all transactions from the sender that are required to be included before. This minimum value, and not the `tip` of the transaction in question, is used for ordering.
 
-To illustrate the use of the fields described above, let us take an example.
+To illustrate the use of the fields described above, let us take an example. Given set of transactions:
+
+| TxId | SenderId | Nonce | FeeCap | Tip |
+|------|----------|-------|--------|-----|
+| 1    | A        | 2     | 23     | 12  |
+| 2    | A        | 3     | 45     | 10  |
+| 3    | A        | 4     | 22     | 15  |
+| 4    | B        | 1     | 30     | 14  |
+
+We first compute the minimum of `FeeCap` and `Tip` for each of them, resulting in the following values:
+
+| TxId | SenderId | Nonce | FeeCap | Tip | min(FeeCap)      | min(Tip)         |
+|------|----------|-------|--------|-----|------------------|------------------|
+| 1    | A        | 2     | 23     | 12  | min{23}=23       | min{12}=12.      |
+| 2    | A        | 3     | 45     | 10  | min{45,23}=23    | min{10,12}=10    |
+| 3    | A        | 4     | 22     | 15  | min{22,45,23}=22 | min{15,10,12}=10 |
+| 4    | B        | 1     | 30     | 14  | min{30}=30       | min{14}=14       |
+
