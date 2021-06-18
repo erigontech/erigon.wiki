@@ -239,5 +239,31 @@ We need to consider separately the ordering of the transactions by `effectiveTip
 
 ### Ordering in the red sub pool
 
-Red sub pool contains transactions that may never be includable. And, since red sub pool has a limited amount of space, it needs to order transactions to maintain some notion of fairness to the users. Customary limitation so far in many implementation is how many transactions per unique sender can be queued (or, in our terminology, in the red sub pool).
+Red sub pool contains transactions that may never be includable. And, since red sub pool has a limited amount of space, it needs to order transactions to maintain some notion of fairness to the users. Customary limitation so far in many implementation is how many transactions per unique sender can be queued (or, in our terminology, in the red sub pool). In order to approximate this limitation, but also make it more flexible (for example, if the red sub pool has plenty of space, why not keep more transactions per sender?), we should order transactions based on how far their nonces are from the state's nonce for the sender.
+
+For example, we have two senders, `A` and `B`, and their nonces in the state are `13` and `20` respectively. Then, for these transactions:
+
+| TxId | SenderId | Nonce |
+|------|----------|-------|
+| 1    | A        | 18    |
+| 2    | A        | 20    |
+| 3    | B        | 26    |
+
+we first calculate the distance from their state nonce:
+
+| TxId | SenderId | Nonce | Distance from the state nonce |
+|------|----------|-------|-------------------------------|
+| 1    | A        | 18    | 18-13 = 5                     |
+| 2    | A        | 20    | 20-13 = 7                     |
+| 3    | B        | 26    | 26-20 = 6                     |
+
+Then, the ordering becomes:
+
+```
+Tx 1, sender A, nonce 18
+Tx 3, sender B, nonce 20
+Tx 2, sender A, nonce 26
+```
+
+Using the combination of the ephemeral field for cumulative balance and balance of the sender in the state, we can also introduce secondary ordering (for the case where distance from the state nonce is equal).
 
