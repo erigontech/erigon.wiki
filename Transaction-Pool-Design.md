@@ -137,5 +137,5 @@ The "tubes" (thick arrows) between the pools show how transactions move between 
 
 The rules above need to be checked once either a new transaction has appeared (it needs to be sorted into a sub-pool, then it might pop up at the top of the worst queue to be discarded, or push out another transaction), or if `baseFee` of the pending block changes. In the latter case, all priority queues need to have their invariants re-established (in Go, it is done by `heap.Init` function, which has linear algorithmic complexity). Also in the latter case, or if the new transaction ends up inhabiting the green pool, the best structure of the green pool needs to be re-sorted.
 
-### How does `SubPool` ephemeral field is calculated?
+### How is `SubPool` ephemeral field calculated?
 It is quite easy to imagine how to calculate the bits 1 and 4 of the `SubPool` (minimum fee requirement and dynamic fee requirement). But it is not obvious how to calculate bits 2 and 3 (absence of nonce gaps and sufficient balance).
