@@ -187,8 +187,45 @@ We first compute the minimum of `FeeCap` and `Tip` for each of them, resulting i
 
 | TxId | SenderId | Nonce | FeeCap | Tip | min(FeeCap)      | min(Tip)         |
 |------|----------|-------|--------|-----|------------------|------------------|
-| 1    | A        | 2     | 23     | 12  | min{23}=23       | min{12}=12.      |
+| 1    | A        | 2     | 23     | 12  | min{23}=23       | min{12}=12       |
 | 2    | A        | 3     | 45     | 10  | min{45,23}=23    | min{10,12}=10    |
 | 3    | A        | 4     | 22     | 15  | min{22,45,23}=22 | min{15,10,12}=10 |
 | 4    | B        | 1     | 30     | 14  | min{30}=30       | min{14}=14       |
 
+Now, to demonstrate the use of these ephemeral fields in the ordering function, we need to pick `baseFee`. For first case, let us pick it so that all transactions can just pay full `Tip` to the miner. That value is `baseFee = 11`. In this case, so-called `effectiveTip` will be equal to `min(Tip)` for all transactions, and the ordering is as follows (from highest priority to lowest priority):
+
+```
+Tx 4 (effectiveTip 14)
+Tx 1 (effectiveTip 12)
+Tx 2 (effectiveTip 10, chosen over Tx 3 because of the nonce)
+Tx 3 (effectiveTip 10)
+```
+
+If we ordered these transactions by `Tip` instead of `min(Tip)`, the order would have been:
+```
+Tx 3, Tip 15, sender A, nonce 4
+Tx 4, Tip 14, sender B, nonce 1
+Tx 1, Tip 12, sender A, nonce 2
+Tx 2, Tip 10, sender A, nonce 3
+```
+
+this ordering is incorrect, because `Tx 3` cannot be included before both `Tx 1` and `Tx 2` are included. We could have enforced this relative ordering by comparing their nonces, like this:
+```
+Tx 1, Tip 12, sender A, nonce 2
+Tx 2, Tip 10, sender A, nonce 3
+Tx 4, Tip 14, sender B, nonce 1
+Tx 3, Tip 15, sender A, nonce 4
+```
+
+but that would have been insufficient, because it would have violated the transitive property of the ordering function, which it must have to be correctly used in sorting structures. In this example we are lucky it did not cause inconsistency. But if the `Tip` of `Tx 4` were `11` instead of `14`, then we could have inserted it either before `Tx 1` (because `11 < 12`), or after `Tx 2` (because `11 > 10`). Using `min(Tip)` removes this inconsistency and is compatible with enforcing the strict ordering of the nonces.
+
+If we now choose a slightly higher `baseFee`, lets say, `13`, for transactions `Tx 1` and `Tx 3`, `effectiveTip` becomes `min(FeeCap) - baseFee` instead of `min(Tip)` and the ordering is as follows:
+
+```
+Tx 4 (effectiveTip 14)
+Tx 1 (effectiveTip 10, chosen over Tx 2 because of the nonce)
+Tx 2 (effectiveTip 10)
+Tx 3 (effectiveTip 9)
+```
+
+In fact, the ordering stays the same, but the `effectiveTip` changes. Still this ordering is consistent, and is compatible with enforcing strict ordering of nonces.
