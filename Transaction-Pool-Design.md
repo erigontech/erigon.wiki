@@ -265,5 +265,6 @@ Tx 3, sender B, nonce 20
 Tx 2, sender A, nonce 26
 ```
 
-Using the combination of the ephemeral field for cumulative balance and balance of the sender in the state, we can also introduce secondary ordering (for the case where distance from the state nonce is equal).
+Using the combination of the ephemeral field for "cumulative required balance" and balance of the sender in the state, we can also introduce secondary ordering (for the case where distance from the state nonce is equal). If the nonce distances are equal, we would prefer transactions for which the gap between "cumulative required balance and the balance of the sender in the state", is lower. One small complication is that such gap may well be a negative number, so the ordering needs to take this into account (either use signed arithmetics or offset everything by a very large number).
+
 
