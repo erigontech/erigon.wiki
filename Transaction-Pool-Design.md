@@ -236,3 +236,8 @@ All three of these ephemeral fields: cumulative required balance, minimum fee ca
 ### Nuances of ordering in the yellow sub pool
 
 We need to consider separately the ordering of the transactions by `effectiveTip` inside the yellow sub pool. Since transactions in the yellow sub pool have their `FeeCap < baseFee`, it means that their values of `effectiveTip` calculated as above, would be negative. To avoid negative numbers, we may instead modify the ordering function for this case to order by reverse order of `min(FeeCap)` (in yellow pool, the value of `Tip` is irrelevant). Also, having learnt about using `min(FeeCap)` instead of `FeeCap`, we can now adjust the condition for the "Dynamic Fee requirement" in the `SubPool` ephemeral field. It is set to `1` when `min(FeeCap)` is no less than `baseFee` of the pending block. This means that if a transaction satisfies the dynamic fee requirement, but its required predecessors do not, it will still be sorted into the yellow pool instead of the green sub pool.
+
+### Ordering in the red sub pool
+
+Red sub pool contains transactions that may never be includable. And, since red sub pool has a limited amount of space, it needs to order transactions to maintain some notion of fairness to the users. Customary limitation so far in many implementation is how many transactions per unique sender can be queued (or, in our terminology, in the red sub pool).
+
