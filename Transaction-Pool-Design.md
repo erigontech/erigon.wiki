@@ -95,6 +95,10 @@ pool get refreshed relatively quickly, then the benefit of persistence for this 
 On the other hand, if valid transactions are persisted in an append-only storage with some extra metadata, for example, time of arrival,
 this could be a powerful feature for historical data analysis. If such functionality is easy to enable, it should be provided.
 
+In any event, local transactions need to be persisted, so that they do not lose their priority when they get included into a block but then reverted.
+
+Another challenge (solvable) of persisting transactions (for example, local transactions) is that on the start up, we need to go through the recent blocks to figure out which ones have been already included. We cannot rely on the `TxLookup` index (mapping transaction hash to block number), because it is an optional index.
+
 ## Changes for EIP-1559
 
 ![](https://github.com/ledgerwatch/turbo-geth/blob/devel/docs/Pool-eip1559.png)
@@ -116,14 +120,17 @@ First ephemeral field is an integer that acts as a bitfield, we call it `SubPool
 2. Absence of nonce gaps. Set to `1` for transactions whose nonce is `N`, state nonce for the sender is `M`, and there are transactions for all nonces between `M` and `N` from the same sender. Set to `0` is the transaction's nonce is divided from the state nonce by one or more nonce gaps.
 3. Sufficient balance for gas. Set to `1` if the balance of sender's account in the state is `B`, nonce of the sender in the state is `M`, nonce of the transaction is `N`, and the sum of `feeCap x gasLimit + transferred_value` of all transactions from this sender with nonces `N+1 ... M` is no more than `B`. Set to `0` otherwise. In other words, this bit is set if there is currently a guarantee that the transaction and all its required prior transactions will be able to pay for gas.
 4. Dynamic fee requirement. Set to `1` if `feeCap` of the transaction is no less than `baseFee` of the currently pending block. Set to `0` otherwise.
+5. Local transaction. Set to `1` if transaction is local.
 
-Currently there are four bits in the `SubPool` ephemeral field, so it is an integer `0..15`. These integers can be directly compared, and the largest value means a transaction is more preferable. This ephemeral field allows us to stratify all transactions into three sub pools (hence the name of the field).
+Currently there are five bits in the `SubPool` ephemeral field, so it is an integer `0..31`. These integers can be directly compared, and the largest value means a transaction is more preferable. This ephemeral field allows us to stratify all transactions into three sub pools (hence the name of the field).
 
 ![](https://github.com/ledgerwatch/turbo-geth/blob/devel/docs/Subpools.png)
 
 There are three subpools - pending (green), basefee (yellow), and queued (red). Each subpool consists of two sorting data structures, one of which sorts transactions in the order of decreasing priority ("best" structure), another - in the order of increasing priority ("worst" structure). For yellow and red subpools, the sorting data structures are priority queues. For the green pool, the "best" structure could be priority queue, but it may be more convenient to have it as a list, to avoid frequent popping and pushing elements in and out of priority queue.
 Worst data structures serve to restrict the size of a subpool. The restriction can be defined either in terms of number of transactions, or in terms of total size of transactions (in bytes). Worst data structure allows taking the "worst" elements from the pool (and either demoting them into lower pools, or discarding them), that is why it needs to order transactions from the lowest priority to the highest.
 Best data structures for yellow and red subpools serve to promote transactions to higher pools. Best data structure in the green pool allows selection of a sub-set of highest priority transactions for the purposes of composing a block (mining or pending block API).
+
+[RULES need to be updated for the additions of the local transaction bit]
 
 The "tubes" (thick arrows) between the pools show how transactions move between the pools. Below are the rules of such movements:
 1. If top element in the worst green queue has `SubPool` != `0b1111` (binary), it needs to be removed from the green pool. If `SubPool` < `0b1000` (not satisfying minimum fee), discard. If `SubPool` == `0b1110`, demote to the yellow pool, otherwise demote to the red pool.
