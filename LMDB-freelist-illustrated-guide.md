@@ -15,7 +15,7 @@ func nothing(kv ethdb.KV, _ ethdb.Tx) (bool, error) {
 ```
 Here is what we see:
 
-![vis1_0](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis1_0.png)
+![vis1_0](https://github.com/ledgerwatch/erigon/blob/master/docs/lmdb/vis1_0.png)
 
 Each LMDB database has a meta page (actually it has two meta pages, but any reader or writer always chooses the one that was the last updated). Meta page has lots of interesting information, but the most important pieces for this guide are two "page pointers": `FREE_DBI` and `MAIN_DBI`. By page pointers here we mean a 64-bit page ID, which also happens to be the offset of that page in the `data.md` file, divided by the page size (4096 bytes). This means that the page with ID 0 has offset `0 * 4096 = 0` from the beginning of the file (this happens to be the first meta page), the page with ID 1 has offset 4096 (this is the second meta page), page with ID 2 has offset `2 * 4096 = 8192` and so on.
 
@@ -38,7 +38,7 @@ func generate2(tx ethdb.Tx, entries int) error {
 ```
 This function takes parameter `entries`, which in this example is `2` to create two entries. And here is the result:
 
-![vis2_0](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis2_0.png)
+![vis2_0](https://github.com/ledgerwatch/erigon/blob/master/docs/lmdb/vis2_0.png)
 
 The test code snippet above gives an impression that there is only DB transaction happening. You should note, however, that the code does not create table `t`, it starts using it (by making a cursor for it) assuming that it is already created. This table was created by some "convenience" wrappers and it was transaction with ID `1000001`. Transaction that is shown in the snippet is the one with ID `1000002`.
 
@@ -67,7 +67,7 @@ func generate3(_ ethdb.KV, tx ethdb.Tx) (bool, error) {
 ```
 This code creates 61 empty tables within a single writeable transaction. Why 61? Because this is just enough not to fit on a single page, so that we can see how `MAIN_DBI` begins to have branch pages. Here is how it looks:
 
-![vis3_0](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis3_0.png)
+![vis3_0](https://github.com/ledgerwatch/erigon/blob/master/docs/lmdb/vis3_0.png)
 
 To keep illustrations small, we use some "folding" of repeated data, here shown as `...53 more records here...`. This will allows us to create examples that are large enough to have certain features (like branch pages), without overburdening the illustrations.
 
@@ -90,7 +90,7 @@ func generate2(tx ethdb.Tx, entries int) error {
 ```
 But this time, we pass value `200` as `entries`. And here is the result:
 
-![vis4_0](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis4_0.png)
+![vis4_0](https://github.com/ledgerwatch/erigon/blob/master/docs/lmdb/vis4_0.png)
 
 As in the example with one table and two records, we see one freelist, exactly the same as before, and for the same reason (table `t` used to be empty, so that the page containing pointer to it has to be replaced with a new page).
 
@@ -113,7 +113,7 @@ func generate4(_ ethdb.KV, tx ethdb.Tx) (bool, error) {
 ```
 The value for the second key ends up being `11 * 1000 = 11000` bytes long, which clearly does not fit on a single page, but would fit on three pages. This is how it looks like indeed:
 
-![vis5_0](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis5_0.png)
+![vis5_0](https://github.com/ledgerwatch/erigon/blob/master/docs/lmdb/vis5_0.png)
 
 When confronted with such large values, LMDB places 64-bit number instead, which is interpreted as the first page ID of where the actual value resides. These pages where the actual value resides are called "overflow pages". LMDB insists that overflow pages belonging to the same value have consecutive page IDs, i.e. are stored together in the `data.md` file. We suspect that this is done to avoid "jumping around" the database file looking for the pieces of some value. In this example, the first overflow page ID is 4 (looking at `OVERFLOW(4)`), which means that pages with IDs 4, 5, and 6 contain that very long value. This matches us with the rest of the picture, because page 7 is the yellow box, page 8 is the blue box, page 2 is free (it is on the freelist), and page 3 is the first green box.
 
@@ -149,7 +149,7 @@ func generate5(_ ethdb.KV, tx ethdb.Tx) (bool, error) {
 }
 ```
 
-![vis6_0](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis6_0.png)
+![vis6_0](https://github.com/ledgerwatch/erigon/blob/master/docs/lmdb/vis6_0.png)
 
 It appears that the `DupSort` feature of LMDB has been inherited from its predecessor, BerkleyDB, in somewhat more restricted form. This feature allows having multiple values per key (therefore `Dup`). In BerkleyDB, values for such "duplicated" keys could be stored either unsorted or sorted, but in LMDB they are always stored as sorted. We suspect that the main motivation for bringing this feature to LMDB is simpler implementation of secondary indices. If you use a table for mapping `Key => (Attr1, Attr2, Attr3)`, and then you want to have secondary index `Attr2 => Key`, it is very likely that for many values of `Attr2` there will be more than one matching `Key`s. So you can use `DupSort` feature to store such index. LMDB will not automatically keep secondary indices consistent with the "primary" table though.
 
@@ -183,7 +183,7 @@ func generate6(_ ethdb.KV, tx ethdb.Tx) (bool, error) {
 ```
 The difference between this one and the previous illustration is that `key1` has `1000` values instead of three. This number of values does not fit in a single page, so this demonstrates what LMDB does in such cases:
 
-![vis7_0](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis7_0.png)
+![vis7_0](https://github.com/ledgerwatch/erigon/blob/master/docs/lmdb/vis7_0.png)
 
 It creates a sub-database for every such key. In this example, the sub-database for `key1` has one branch page and a few leaf nodes. It is important to note that sub-database are only creates when values for one key do not fit in a single page. In this sense, sub-database is similar to the overflow pages. However, the crucial difference is that, since every individual value cannot be more than 512 bytes long, LMDB does not require for any pages of such sub-databases to be laid out on the consecutive pages. This makes DupSort sub-databases "exempt" from the challenges with the freelists that very long values have (due to overflow pages).
 
@@ -213,11 +213,11 @@ func dropT(_ ethdb.KV, tx ethdb.Tx) (bool, error) {
 ```
 So in this example we have two pictures, one before the clearing out:
 
-![vis8_0](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis8_0.png)
+![vis8_0](https://github.com/ledgerwatch/erigon/blob/master/docs/lmdb/vis8_0.png)
 
 and another - after the clearing out:
 
-![vis8_1](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis8_1.png)
+![vis8_1](https://github.com/ledgerwatch/erigon/blob/master/docs/lmdb/vis8_1.png)
 
 The first picture looks similar to what we have seen before (but this time 1000 records instead of 200 records), but the second one displays a larger freelist than we have seen before. The syntax is similar to how you would specify pages when you print a document, there are intervals and individual pages separated by commas. In this example, `15,13-2(12)` means that there are 13 free pages in this list, with IDs `15, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2`. First thing to notice is that pages are listed in the reverse order. This is how LMDB sorts them (we don't know why). Second thing to notice is that after each interval, like `13-2` there is the size of that interval in parenthesis, like `(12)`. The number in parenthesis becomes important when the freelist gets used for recycling pages. If we, for example, would require a consecutive run of 13 or 14 pages (for overflowing values), we would not be able to use this freelist, but if we only required 5 consecutive pages, then we could take pages `13, 12, 11, 10, 9`, and reduce the remaining freelist to `15,8-2(7)`.
 
@@ -254,9 +254,9 @@ func dropT1(_ ethdb.KV, tx ethdb.Tx) (bool, error) {
 
 And here are the two pictures, one before the clearing, and another - after the clearing:
 
-![vis10_0](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis10_0.png)
+![vis10_0](https://github.com/ledgerwatch/erigon/blob/master/docs/lmdb/vis10_0.png)
 
-![vis10_1](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis10_1.png)
+![vis10_1](https://github.com/ledgerwatch/erigon/blob/master/docs/lmdb/vis10_1.png)
 
 If we look closely into the test code that inserts 1000 record into two tables, we notice that instead of inserting 1000 into one, and then inserting 1000 into another one, we insert each key/value pair into both tables, and then go to the next pair. This is deliberate. We know that two tables will be residing in different sub-databases, so they will be allocated their own pages. When there is nothing in the freelist, new pages are allocated by extending the database, and allocated page IDs will monotonically increase: `4, 5, 6, 7, ...`. If we were to insert 1000 records into one table first, LMDB would likely to allocate consecutive run of pages to it, for example `4-13` or something. If we, however, insert records in both, one pair at a time, it is more likely that one table will most get odd page IDs, and another one - even page IDs. This is what we want - because we would like to create a so-called "fragmented" freelist, where there aren't many long consecutive runs of page IDs.
 
@@ -274,7 +274,7 @@ func dropT2(_ ethdb.KV, tx ethdb.Tx) (bool, error) {
 ```
 The two first pictures in this example are identical to the ones in the previous example, therefore here is the third picture showing the database after the table `t2` is also cleared out:
 
-![vis11_2](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis11_2.png)
+![vis11_2](https://github.com/ledgerwatch/erigon/blob/master/docs/lmdb/vis11_2.png)
 
 Here we can see that because clearing out tables `t1` and `t2` happened in two separate transactions, we have two freelists. And, as designed, these freelists are fragmented.
 
@@ -330,13 +330,13 @@ func dropGradually(kv ethdb.KV, tx ethdb.Tx) (bool, error) {
 
 The two following picture shows the state of the database after the creation and population of the 100 tables with 1000 records each:
 
-![vis12_1](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis12_1.png)
+![vis12_1](https://github.com/ledgerwatch/erigon/blob/master/docs/lmdb/vis12_1.png)
 
 The small freelist with 3 free pages on it occurred because the second operation (populating tables with records) replaced these 3 pages in the `MAIN_DBI` that used to contain the records for the empty tables.
 
 The next picture shows what it looks like after half of the tables were removed, each table in its own transaction:
 
-![vis12_2](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis12_2.png)
+![vis12_2](https://github.com/ledgerwatch/erigon/blob/master/docs/lmdb/vis12_2.png)
 
 Because each table was dropped in a separate transaction, we see quite a few freelists instead of just one large one. However, one may notice that even though we removed 50 tables, there are fewer than 50 freelists (there are about 39). Where is the other freelists go? They were "consumed". The free pages in those freelists were allocated to the subsequent transactions. Notice that the freelist associated with the Tx ID `1000015` has only 3 items in it. The others were already recycled for constant re-writing of the pages of the `MAIN_DBI`.
 
@@ -357,7 +357,7 @@ func dropAll(_ ethdb.KV, tx ethdb.Tx) (bool, error) {
 ```
 We will not show pictures for the intermediate stages, only for what happens in the end:
 
-![vis13_2](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis13_2.png)
+![vis13_2](https://github.com/ledgerwatch/erigon/blob/master/docs/lmdb/vis13_2.png)
 
 Because all of the removals happened within a single transaction, all freed pages were ended up clamped into a single freelist. And this freelist is so large, it does not fit into a single 4096 page.
 
@@ -368,7 +368,7 @@ This is almost a repeat of one of the previous examples, except instead of 10k r
 
 We only show the "end result" picture:
 
-![vis14_2](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis14_2.png)
+![vis14_2](https://github.com/ledgerwatch/erigon/blob/master/docs/lmdb/vis14_2.png)
 
 There are couple of interesting things to notice here. Firstly, although removing a table with 300k records would have definitely resulted in freeing more than 509 pages, and therefore, in more than 1 overflow page per freelist, this did not happen here. Only 1 overflow page per freelist. Secondly, a lot of freelist records are associated with transaction IDs smaller than `1000001`. As we mentioned earlier, this may happen, and this is an example of how it happens. Both of these interesting things are the consequences of the fix that we have applied to LMDB. The fix was to not allocate transaction IDs lower than `1000001` to the new writeable transactions. How does this help?
 
@@ -435,28 +435,28 @@ if err := defragSteps("vis15", oneBucketCfg,
 Below is the sequence of pictures showing the state of the database after each operation:
 
 **AFTER `generate2` V**
-![vis15_0](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis15_0.png)
+![vis15_0](https://github.com/ledgerwatch/erigon/blob/master/docs/lmdb/vis15_0.png)
 
 **AFTER `change1` V**
-![vis15_1](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis15_1.png)
+![vis15_1](https://github.com/ledgerwatch/erigon/blob/master/docs/lmdb/vis15_1.png)
 
 **AFTER `change2` V**
-![vis15_2](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis15_2.png)
+![vis15_2](https://github.com/ledgerwatch/erigon/blob/master/docs/lmdb/vis15_2.png)
 
 **AFTER `change3` V**
-![vis15_3](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis15_3.png)
+![vis15_3](https://github.com/ledgerwatch/erigon/blob/master/docs/lmdb/vis15_3.png)
 
 **AFTER `change2` V**
-![vis15_4](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis15_4.png)
+![vis15_4](https://github.com/ledgerwatch/erigon/blob/master/docs/lmdb/vis15_4.png)
 
 **AFTER `change3` V**
-![vis15_5](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis15_5.png)
+![vis15_5](https://github.com/ledgerwatch/erigon/blob/master/docs/lmdb/vis15_5.png)
 
 **AFTER `change2` V**
-![vis15_6](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis15_6.png)
+![vis15_6](https://github.com/ledgerwatch/erigon/blob/master/docs/lmdb/vis15_6.png)
 
 **AFTER `change3` V**
-![vis15_7](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis15_7.png)
+![vis15_7](https://github.com/ledgerwatch/erigon/blob/master/docs/lmdb/vis15_7.png)
 
 The main observation these pictures should illustrate is that there is only one freelist at a time. Its composition changes, but it never goes from 1 records to more records. This is because, in the absence of any readers, the writeable transactions are free to recycle the pages that were freed by the previously committed transaction. For example, if one looks at the penultimate picture, the freelist created by the transaction `1000008` is `37-36(2),29-14(16),2`. Those pages are recycled by the transaction in the very last picture. This can be seen by observing the brown box (branch page) that lists IDs `15`, `16`, ..., `28`, `29`, which are IDs corresponding to the leaf pages (green boxed on the last picture). There page IDs were clearly in the freelist on the penultimate picture, and they have been recycled straight after. This is where we have made another modification to LMDB. Previously, it only allowed the free pages created by the pre-previous transaction to be recycled. If we created the same pictures with un-modified version of LMDB, they would have 2 freelist records in most pictures, instead of one. Our modification speeds up the recycling of the free pages, and so makes the growth of the freelists in the absence of readers slower.
 
@@ -489,27 +489,27 @@ if err := defragSteps("vis16", oneBucketCfg,
 And below are the sequence of the pictures that are similar to the sequence of picture in the previous example:
 
 **AFTER `generate2` V**
-![vis16_0](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis16_0.png)
+![vis16_0](https://github.com/ledgerwatch/erigon/blob/master/docs/lmdb/vis16_0.png)
 
 **AFTER `change1` V**
-![vis16_1](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis16_1.png)
+![vis16_1](https://github.com/ledgerwatch/erigon/blob/master/docs/lmdb/vis16_1.png)
 
 **AFTER `change2` V**
-![vis16_3](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis16_3.png)
+![vis16_3](https://github.com/ledgerwatch/erigon/blob/master/docs/lmdb/vis16_3.png)
 
 **AFTER `change3` V**
-![vis16_4](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis16_4.png)
+![vis16_4](https://github.com/ledgerwatch/erigon/blob/master/docs/lmdb/vis16_4.png)
 
 **AFTER `change2` V**
-![vis16_5](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis16_5.png)
+![vis16_5](https://github.com/ledgerwatch/erigon/blob/master/docs/lmdb/vis16_5.png)
 
 **AFTER `change3` V**
-![vis16_6](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis16_6.png)
+![vis16_6](https://github.com/ledgerwatch/erigon/blob/master/docs/lmdb/vis16_6.png)
 
 **AFTER `change2` V**
-![vis16_7](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis16_7.png)
+![vis16_7](https://github.com/ledgerwatch/erigon/blob/master/docs/lmdb/vis16_7.png)
 
 **AFTER `change3` V**
-![vis16_8](https://github.com/ledgerwatch/turbo-geth/blob/master/docs/lmdb/vis16_8.png)
+![vis16_8](https://github.com/ledgerwatch/erigon/blob/master/docs/lmdb/vis16_8.png)
 
 The difference between these pictures and the ones in the previous example is the growing freelists. The reader was connected after `change1`, and that reader's transaction ID was `1000003` (the transaction ID of a connecting reader is the same as the transaction ID of the last committed transaction at the moment of connection). The transaction that committed `change1` was `1000003`, we can see this on the second picture. Due to the presence of the reader with Tx ID `1000003`, no freelist associated with transaction IDs higher than that, could be recycled, until the reader disconnects. But note that the freelist associated with the Tx ID `1000003` itself, can be recycled. This is the change from the original version of LMDB, in which that freelist would also be untouched. We produced this illustration and also extra tests to convince ourselves that this modification indeed makes sense and is safe.
