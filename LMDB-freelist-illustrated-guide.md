@@ -67,7 +67,7 @@ func generate3(_ ethdb.KV, tx ethdb.Tx) (bool, error) {
 ```
 This code creates 61 empty tables within a single writeable transaction. Why 61? Because this is just enough not to fit on a single page, so that we can see how `MAIN_DBI` begins to have branch pages. Here is how it looks:
 
-![vis3_0](https://github.com/ledgerwatch/erigon/blob/master/docs/lmdb/vis3_0.png)
+![vis3_0](https://github.com/ledgerwatch/erigon/blob/devel/docs/lmdb/vis3_0.png)
 
 To keep illustrations small, we use some "folding" of repeated data, here shown as `...53 more records here...`. This will allows us to create examples that are large enough to have certain features (like branch pages), without overburdening the illustrations.
 
@@ -90,7 +90,7 @@ func generate2(tx ethdb.Tx, entries int) error {
 ```
 But this time, we pass value `200` as `entries`. And here is the result:
 
-![vis4_0](https://github.com/ledgerwatch/erigon/blob/master/docs/lmdb/vis4_0.png)
+![vis4_0](https://github.com/ledgerwatch/erigon/blob/devel/docs/lmdb/vis4_0.png)
 
 As in the example with one table and two records, we see one freelist, exactly the same as before, and for the same reason (table `t` used to be empty, so that the page containing pointer to it has to be replaced with a new page).
 
@@ -113,7 +113,7 @@ func generate4(_ ethdb.KV, tx ethdb.Tx) (bool, error) {
 ```
 The value for the second key ends up being `11 * 1000 = 11000` bytes long, which clearly does not fit on a single page, but would fit on three pages. This is how it looks like indeed:
 
-![vis5_0](https://github.com/ledgerwatch/erigon/blob/master/docs/lmdb/vis5_0.png)
+![vis5_0](https://github.com/ledgerwatch/erigon/blob/devel/docs/lmdb/vis5_0.png)
 
 When confronted with such large values, LMDB places 64-bit number instead, which is interpreted as the first page ID of where the actual value resides. These pages where the actual value resides are called "overflow pages". LMDB insists that overflow pages belonging to the same value have consecutive page IDs, i.e. are stored together in the `data.md` file. We suspect that this is done to avoid "jumping around" the database file looking for the pieces of some value. In this example, the first overflow page ID is 4 (looking at `OVERFLOW(4)`), which means that pages with IDs 4, 5, and 6 contain that very long value. This matches us with the rest of the picture, because page 7 is the yellow box, page 8 is the blue box, page 2 is free (it is on the freelist), and page 3 is the first green box.
 
@@ -149,7 +149,7 @@ func generate5(_ ethdb.KV, tx ethdb.Tx) (bool, error) {
 }
 ```
 
-![vis6_0](https://github.com/ledgerwatch/erigon/blob/master/docs/lmdb/vis6_0.png)
+![vis6_0](https://github.com/ledgerwatch/erigon/blob/devel/docs/lmdb/vis6_0.png)
 
 It appears that the `DupSort` feature of LMDB has been inherited from its predecessor, BerkleyDB, in somewhat more restricted form. This feature allows having multiple values per key (therefore `Dup`). In BerkleyDB, values for such "duplicated" keys could be stored either unsorted or sorted, but in LMDB they are always stored as sorted. We suspect that the main motivation for bringing this feature to LMDB is simpler implementation of secondary indices. If you use a table for mapping `Key => (Attr1, Attr2, Attr3)`, and then you want to have secondary index `Attr2 => Key`, it is very likely that for many values of `Attr2` there will be more than one matching `Key`s. So you can use `DupSort` feature to store such index. LMDB will not automatically keep secondary indices consistent with the "primary" table though.
 
@@ -183,7 +183,7 @@ func generate6(_ ethdb.KV, tx ethdb.Tx) (bool, error) {
 ```
 The difference between this one and the previous illustration is that `key1` has `1000` values instead of three. This number of values does not fit in a single page, so this demonstrates what LMDB does in such cases:
 
-![vis7_0](https://github.com/ledgerwatch/erigon/blob/master/docs/lmdb/vis7_0.png)
+![vis7_0](https://github.com/ledgerwatch/erigon/blob/devel/docs/lmdb/vis7_0.png)
 
 It creates a sub-database for every such key. In this example, the sub-database for `key1` has one branch page and a few leaf nodes. It is important to note that sub-database are only creates when values for one key do not fit in a single page. In this sense, sub-database is similar to the overflow pages. However, the crucial difference is that, since every individual value cannot be more than 512 bytes long, LMDB does not require for any pages of such sub-databases to be laid out on the consecutive pages. This makes DupSort sub-databases "exempt" from the challenges with the freelists that very long values have (due to overflow pages).
 
@@ -213,11 +213,11 @@ func dropT(_ ethdb.KV, tx ethdb.Tx) (bool, error) {
 ```
 So in this example we have two pictures, one before the clearing out:
 
-![vis8_0](https://github.com/ledgerwatch/erigon/blob/master/docs/lmdb/vis8_0.png)
+![vis8_0](https://github.com/ledgerwatch/erigon/blob/devel/docs/lmdb/vis8_0.png)
 
 and another - after the clearing out:
 
-![vis8_1](https://github.com/ledgerwatch/erigon/blob/master/docs/lmdb/vis8_1.png)
+![vis8_1](https://github.com/ledgerwatch/erigon/blob/devel/docs/lmdb/vis8_1.png)
 
 The first picture looks similar to what we have seen before (but this time 1000 records instead of 200 records), but the second one displays a larger freelist than we have seen before. The syntax is similar to how you would specify pages when you print a document, there are intervals and individual pages separated by commas. In this example, `15,13-2(12)` means that there are 13 free pages in this list, with IDs `15, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2`. First thing to notice is that pages are listed in the reverse order. This is how LMDB sorts them (we don't know why). Second thing to notice is that after each interval, like `13-2` there is the size of that interval in parenthesis, like `(12)`. The number in parenthesis becomes important when the freelist gets used for recycling pages. If we, for example, would require a consecutive run of 13 or 14 pages (for overflowing values), we would not be able to use this freelist, but if we only required 5 consecutive pages, then we could take pages `13, 12, 11, 10, 9`, and reduce the remaining freelist to `15,8-2(7)`.
 
