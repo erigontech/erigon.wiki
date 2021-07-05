@@ -15,7 +15,7 @@ func nothing(kv ethdb.KV, _ ethdb.Tx) (bool, error) {
 ```
 Here is what we see:
 
-![vis1_0](https://github.com/ledgerwatch/erigon/blob/master/docs/lmdb/vis1_0.png)
+![vis1_0](https://github.com/ledgerwatch/erigon/blob/devel/docs/lmdb/vis1_0.png)
 
 Each LMDB database has a meta page (actually it has two meta pages, but any reader or writer always chooses the one that was the last updated). Meta page has lots of interesting information, but the most important pieces for this guide are two "page pointers": `FREE_DBI` and `MAIN_DBI`. By page pointers here we mean a 64-bit page ID, which also happens to be the offset of that page in the `data.md` file, divided by the page size (4096 bytes). This means that the page with ID 0 has offset `0 * 4096 = 0` from the beginning of the file (this happens to be the first meta page), the page with ID 1 has offset 4096 (this is the second meta page), page with ID 2 has offset `2 * 4096 = 8192` and so on.
 
@@ -38,7 +38,7 @@ func generate2(tx ethdb.Tx, entries int) error {
 ```
 This function takes parameter `entries`, which in this example is `2` to create two entries. And here is the result:
 
-![vis2_0](https://github.com/ledgerwatch/erigon/blob/master/docs/lmdb/vis2_0.png)
+![vis2_0](https://github.com/ledgerwatch/erigon/blob/devel/docs/lmdb/vis2_0.png)
 
 The test code snippet above gives an impression that there is only DB transaction happening. You should note, however, that the code does not create table `t`, it starts using it (by making a cursor for it) assuming that it is already created. This table was created by some "convenience" wrappers and it was transaction with ID `1000001`. Transaction that is shown in the snippet is the one with ID `1000002`.
 
