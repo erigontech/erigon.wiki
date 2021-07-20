@@ -50,3 +50,82 @@ NE
 ```
 where the total length of the stack is 100.
 Why is it important that all stacks are of the same size? Because then we can define some operations on the domain of all possible stacks and express them in terms of operations on the individual elements.
+
+Lets create an example of a simple loop:
+```
+0: PUSH1 10 # initial value of the loop counter
+2: JUMPDEST # this is where iteration of the loop returns
+3: PUSH1 1 # to perform counter--
+5: SUB
+6: DUP1 # make sure we don't destroy the only value of the counter by ISZERO
+7: ISZERO # top of the stack is 1 if counter == 0
+8: ISZERO # top of the stack is 1 is counter > 0
+9: PUSH1 2
+11: SWAP1
+12: JUMPI # jump if still counter > 0
+```
+
+If we perform abstract interpretation of this program, this is how we could go. We start with an empty stack (full of `NE`s). As we go along, we create a mapping `PC (program counter) => stack`, which will help us understand whether we returned to the place we've been before.
+
+```
+NE
+NE
+...
+NE
+```
+
+### 0: PUSH1 10
+we shift the stack downwards and replace first element with 10 (the last `NE` gets discarded)
+```
+10
+NE
+...
+NE
+```
+
+### 2: JUMPDEST
+Nothing happens here, it is just a "goto label"
+
+### 3: PUSH1 1
+```
+1
+10
+NE
+...
+NE
+```
+
+### 5: SUB
+```
+9
+NE
+...
+NE
+```
+
+### 6: DUP1
+```
+9
+9
+NE
+...
+NE
+```
+
+### 7: ISZERO
+```
+0
+9
+NE
+...
+NE
+```
+
+### 8: ISZERO
+```
+1
+9
+NE
+...
+NE
+```
