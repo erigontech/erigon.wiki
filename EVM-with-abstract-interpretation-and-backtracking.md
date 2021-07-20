@@ -24,3 +24,29 @@ Timestamp, block hash, gas limit, base fee
 ## Transaction context
 ## Extra context
 Recent block hashes
+
+# Extended domain for stack elements
+Abstract interpretation (as opposed to "concrete" interpretation) allows us to replace some concrete values on the stack (and then perhaps in memory or state caches) with `unknown` values. This effectively extends the domain of possible values from numbers `0`...`2^256-1` to also include `unknown` or potentially multiple types of unknown.
+For more rigorous approach, it may make sense to introduce at least two types of unknowns, one meaning that the value "does not exist", and another that the value is "unknown". The reason why we need "does not exist" is to perform the unification of stacks when resolving loops, for example.
+In order to describe the abstract interpretation a bit more formally, we need to define what a "stack" is (and then perhaps also what other resources are). The stack is the sequence of objects from the domain {`0`...`2^256-1`, `NE`, `NK`}, where `NE` means does not exist, and `NK` means not known. In order words, stack can be thought of a tuple of certain "maximum" size, for example, 100. So in our model, all possible stacks will be of fixed size (let's say 100), and to model a smaller stack, we fill the rest of elements with `NE` objects. For example, the stack
+```
+4
+5
+6
+NK
+7
+```
+will in fact be represented as
+```
+4
+5
+6
+NK
+7
+NE
+NE
+...
+NE
+```
+where the total length of the stack is 100.
+Why is it important that all stacks are of the same size? Because then we can define some operations on the domain of all possible stacks and express them in terms of operations on the individual elements.
