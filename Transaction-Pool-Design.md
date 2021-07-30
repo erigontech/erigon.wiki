@@ -140,7 +140,7 @@ The "tubes" (thick arrows) between the pools show how transactions move between 
 5. If the top element in the worst yellow queue has `SubPool` == `0x1110`, but there is not enough room in the pool, discard.
 6. If the top element in the best red queue has `SubPool` == `0x1110`, promote to the yellow pool. If `SubPool` == `0x1111`, promote to the green pool.
 7. If the top element in the worst red queue has `SubPool` < `0b1000` (not satisfying minimum fee), discard.
-8. If the top element in the worst red queue has `SubPool` >= `0b100`, but there is not enough room in the pool, discard.
+8. If the top element in the worst red queue has `SubPool` >= `0b1000`, but there is not enough room in the pool, discard.
 
 The rules above need to be checked once either a new transaction has appeared (it needs to be sorted into a sub-pool, then it might pop up at the top of the worst queue to be discarded, or push out another transaction), or if `baseFee` of the pending block changes. In the latter case, all priority queues need to have their invariants re-established (in Go, it is done by `heap.Init` function, which has linear algorithmic complexity). Also in the latter case, or if the new transaction ends up inhabiting the green pool, the best structure of the green pool needs to be re-sorted.
 
