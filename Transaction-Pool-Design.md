@@ -278,3 +278,33 @@ Using the combination of the ephemeral field for "cumulative required balance" a
 
 Given the complexity of the ordering function and variety of rules for movements of transactions between the sub pools, it is likely that manually writing test cases would not be a very productive way of testing the implementation of the design proposed above. Therefore, we shall try to use fuzz testing. Generate a set of transaction pseudo-randomly. Use algorithms to sort them into the sub pools. Check invariants on the sub pools.
 
+# Coherence of the state cache and the state reads
+
+This applies not just to transaction pool, but also to the RPC daemon, because it will benefits from the state cache. One of the main issues with the state cache (as it is presented in the KV interface) is the coherence between what is cached and what is queried from
+the remote database (over gRPC). Here is the suggestion on how to resolve it.
+
+Firstly, it will require a change in the KV interface. Currently, the `StateChange` is defined like this:
+```
+message StateChange {
+  Direction direction = 1;
+  uint64 blockHeight = 2;
+  types.H256 blockHash = 3;
+...
+}
+```
+and if we look at the implementation, we find that for the forward changes, we generate one `StateChange` message every single block. This means we can easily detect any missing blocks if gRPC transport loses a message for some reason.
+But for the unwind changes, everything is delivered in one "lump". For example, if unwind goes over 3 blocks, it will produce a single `StateChange` message and it won't be possible to detect any missing messages. Therefore, this is a suggested modification:
+
+```
+message StateChange {
+  uint64 prevBlockHeight = 1;
+  uint64 blockHeight = 2;
+  types.H256 prevBlockHash = 3;
+  types.H256 blockHash = 4;
+...
+}
+```
+Firstly, we now specified what was the expected block height and the block hash on top of which this state change should be applied. This makes sense because any such `StateChange` leads to valid (uncorrupted) state only if applied to specific previous state. Secondly, the indication of "direction" is not required anymore, because it should be obvious from the relationship between `prevBlockHeight` and `blockHeight`.
+
+Having this modified interface, it would be possible to batch the forward updates for multiple blocks into one. But perhaps more importantly, it allows the "client side" (tx pool, or RPC daemon, or other system where state cache is used) to detect the lost messages, and invalidate the state cache if it happens.
+
