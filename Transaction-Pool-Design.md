@@ -308,3 +308,5 @@ Firstly, we now specified what was the expected block height and the block hash 
 
 Having this modified interface, it would be possible to batch the forward updates for multiple blocks into one. But perhaps more importantly, it allows the "client side" (tx pool, or RPC daemon, or other system where state cache is used) to detect the lost messages, and invalidate the state cache if it happens.
 
+![](https://github.com/ledgerwatch/erigon/blob/devel/docs/Coherence.png)
+
