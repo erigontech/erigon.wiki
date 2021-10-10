@@ -49,8 +49,10 @@ And finally, if the size of the table is the same as the number of keys, we have
 
 ![](https://github.com/ledgerwatch/erigon/blob/devel/docs/minimal-perfect.png)
 
-For the minimal perfect hashing we use implementation in Golang that has been adopted from the implementation described in this paper: !]
-![](https://arxiv.org/pdf/1910.06416.pdf)
+For the minimal perfect hashing we use implementation in Golang that has been adopted from the implementation described in this paper:
+[Recsplit: Minimal perfect hashing via recursive splitting](https://arxiv.org/pdf/1910.06416.pdf)
+
+The implementation is currently here: https://github.com/ledgerwatch/erigon-lib/blob/main/recsplit/recsplit.go
 
 ## Some data from compression (state and transactions)
 
