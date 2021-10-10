@@ -39,5 +39,48 @@ To address the second observation first, we can try to compress keys and values 
 
 To address the first observation, we can combine in the "index" the requirement to point to starting position of a required key, with the requirement of finding the position in the index corresponding to a key, efficiently (more efficiently than in a case of a tree). Here we will be utilising a minimal perfect hash function, which is a function that would (only for the set of keys in  that given file), compute the position in the index. It is called "minimal perfect" hash function because it does not have collisions and is therefore a bijection.
 
-## Some data from compression
+## Some data from compression (state and transactions)
 
+Data for main net block 13370374, produced Oct-07-2021 07:06:05 AM +UTC
+
+State was extracted from the database and stored into 3 files:
+1. Accounts. Format - length prefixed (using Golang `binary.Varint` representation) address (20 bytes), followed by length prefixed (`binary.Varint`) serialisation of the account as in `types/core/accounts/Account.EncodeForStorage`).
+2. Contract storage. Format - length prefixed address + location (20 + 32 = 52), followed by length prefixed value (without leading zeroes). Incarnations are removed from the keys, also storage belonging to self-destructed contracts is not kept in the file.
+3. Contract code. Format - length prefix address (20 bytes), followed by length prefixed byte code. No deduplication.
+
+Transactions (largest components in the block bodies) were grouped in the files 500k blocks in each. Format - length prefixed transaction payloads. 
+
+The following table presents the results of experiments with the code in `cmd/hack/hack.go` (currently in `compress-3` branch). All compressed files were fully decompressed to evaluate the average access time, and to ensure compression is lossless.
+
+| File         | Size, GiB | Compressed size, GiB | `(size-compressed_size)/size`, % | Average access time per record, microseconds |
++--------------+-----------+----------------------+----------------------------------+----------------------------------------------+
+| Accounts     | 4.6       | 4.4                  | 4.3                              | 0.576                                        |
+| Storage      | 33        | 22                   | 33.3                             | 0.878                                        |
+| Code         | 16        | 2.7                  | 83.1                             | 5.3                                          |
+| Txs 12.5-13m | 27        | 13                   | 51.8                             | 1.99                                         |
+| Txs 12-12.5m | 23        | 13                   | 43.4                             | 1.98                                         |
+| Txs 11.5-12m | 21        | 11                   | 47.6                             |                                              |
+| Txs 11-11.5m | 18        |                      |                                  |                                              |
+| Txs 10.5-11m | 18        |                      |                                  |                                              |
+| Txs 10-10.5m | 14        |                      |                                  |                                              |
+| Txs 9.5-10m  | 11        |                      |                                  |                                              |
+| Txs 9-9.5m   | 10        |                      |                                  |                                              |
+| Txs 8.5-9m   | 9.7       |                      |                                  |                                              |
+| Txs 8-8.5m   | 10        |                      |                                  |                                              |
+| Txs 7.5-8m   | 10        |                      |                                  |                                              |
+| Txs 7-7.5m   | 8.9       |                      |                                  |                                              |
+| Txs 6.5-7m   | 8         |                      |                                  |                                              |
+| Txs 6-6.5m   | 10        |                      |                                  |                                              |
+| Txs 5.5-6m   | 11        |                      |                                  |                                              |
+| Txs 5-5.5m   | 9.4       |                      |                                  |                                              |
+| Txs 4.5-5m   | 11        |                      |                                  |                                              |
+| Txs 4-4.5m   | 6.5       |                      |                                  |                                              |
+| Txs 3.5-4m   | 2.3       |                      |                                  |                                              |
+| Txs 3-3.5m   | 669 MiB   |                      |                                  |                                              |
+| Txs 2.5-3m   | 467 MiB   |                      |                                  |                                              |
+| Txs 2-2.5m   | 610 MiB   |                      |                                  |                                              |
+| Txs 1.5-2m   | 479 MiB   |                      |                                  |                                              |
+| Txs 1-1.5m   | 380 MiB   |                      |                                  |                                              |
+| Txs 0.5-1m   | 225 MiB   |                      |                                  |                                              |
+| Txs 0-0.5m   | 73 MiB    |                      |                                  |                                              |
+| Txs total    |           |                      |                                  |                                              |
