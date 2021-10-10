@@ -4,7 +4,7 @@ The main challenge and dilemma of the state sync is as follows. On one hand, in 
 
 To address this dilemma, we suggest a decomposition of the state into multiple parts. These parts are on the spectrum  - some being very static and therefore more efficient to replicate, others - dynamic (and harder to replicate) but relatively small. We can achieve this decomposition because we assume that only a small portion of the state actually changes at every update, and there is always large portion which does not.
 
-![](https://github.com/ledgerwatch/erigon/blob/devel/docs/state-composition.png)
+![](https://github.com/ledgerwatch/erigon/blob/devel/docs/state_composition.png)
 
 ## Building blocks
 
