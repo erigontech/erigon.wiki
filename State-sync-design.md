@@ -53,7 +53,7 @@ Transactions (largest components in the block bodies) were grouped in the files 
 The following table presents the results of experiments with the code in `cmd/hack/hack.go` (currently in `compress-3` branch). All compressed files were fully decompressed to evaluate the average access time, and to ensure compression is lossless.
 
 | File         | Size, GiB | Compressed size, GiB | `(size-compressed_size)/size`, % | Average access time per record, microseconds |
-+--------------+-----------+----------------------+----------------------------------+----------------------------------------------+
+|--------------|-----------|----------------------|----------------------------------|----------------------------------------------|
 | Accounts     | 4.6       | 4.4                  | 4.3                              | 0.576                                        |
 | Storage      | 33        | 22                   | 33.3                             | 0.878                                        |
 | Code         | 16        | 2.7                  | 83.1                             | 5.3                                          |
