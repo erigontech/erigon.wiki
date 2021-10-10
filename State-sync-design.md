@@ -49,6 +49,9 @@ And finally, if the size of the table is the same as the number of keys, we have
 
 ![](https://github.com/ledgerwatch/erigon/blob/devel/docs/minimal-perfect.png)
 
+For the minimal perfect hashing we use implementation in Golang that has been adopted from the implementation described in this paper: !]
+![](https://arxiv.org/pdf/1910.06416.pdf)
+
 ## Some data from compression (state and transactions)
 
 Data for main net block 13370374, produced Oct-07-2021 07:06:05 AM +UTC
