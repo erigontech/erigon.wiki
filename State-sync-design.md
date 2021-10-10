@@ -39,6 +39,16 @@ To address the second observation first, we can try to compress keys and values 
 
 To address the first observation, we can combine in the "index" the requirement to point to starting position of a required key, with the requirement of finding the position in the index corresponding to a key, efficiently (more efficiently than in a case of a tree). Here we will be utilising a minimal perfect hash function, which is a function that would (only for the set of keys in  that given file), compute the position in the index. It is called "minimal perfect" hash function because it does not have collisions and is therefore a bijection.
 
+![](https://github.com/ledgerwatch/erigon/blob/devel/docs/regular-hash.png)
+
+Above there is a schematic representation of a regular hash table, where the size of the table is usually larger than the number of keys, and occasional collisions need to be dealt with. If there is a guarantee that there is no collision, we have perfect hash function:
+
+![](https://github.com/ledgerwatch/erigon/blob/devel/docs/perfect-hash.png)
+
+And finally, if the size of the table is the same as the number of keys, we have minimal perfect hash table:
+
+![](https://github.com/ledgerwatch/erigon/blob/devel/docs/minimal-perfect.png)
+
 ## Some data from compression (state and transactions)
 
 Data for main net block 13370374, produced Oct-07-2021 07:06:05 AM +UTC
