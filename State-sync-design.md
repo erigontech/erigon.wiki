@@ -39,3 +39,5 @@ To address the second observation first, we can try to compress keys and values 
 
 To address the first observation, we can combine in the "index" the requirement to point to starting position of a required key, with the requirement of finding the position in the index corresponding to a key, efficiently (more efficiently than in a case of a tree). Here we will be utilising a minimal perfect hash function, which is a function that would (only for the set of keys in  that given file), compute the position in the index. It is called "minimal perfect" hash function because it does not have collisions and is therefore a bijection.
 
+## Some data from compression
+
