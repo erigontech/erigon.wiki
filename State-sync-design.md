@@ -60,7 +60,7 @@ The following table presents the results of experiments with the code in `cmd/ha
 | Txs 12.5-13m | 27        | 13                   | 51.8                             | 1.99                                         |
 | Txs 12-12.5m | 23        | 13                   | 43.4                             | 1.98                                         |
 | Txs 11.5-12m | 21        | 11                   | 47.6                             | 1.98                                         |
-| Txs 11-11.5m | 18        |                      |                                  |                                              |
+| Txs 11-11.5m | 18        | 10                   | 44.4                             | 2.03                                         |
 | Txs 10.5-11m | 18        |                      |                                  |                                              |
 | Txs 10-10.5m | 14        |                      |                                  |                                              |
 | Txs 9.5-10m  | 11        |                      |                                  |                                              |
