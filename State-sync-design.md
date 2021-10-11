@@ -84,8 +84,8 @@ The following table presents the results of experiments with the code in `cmd/ha
 | Txs 8-8.5m   | 10        | 6.1                  | 39                               | 1.68                                         |
 | Txs 7.5-8m   | 10        | 6.3                  | 37                               | 1.72                                         |
 | Txs 7-7.5m   | 8.9       | 5.4                  | 39.3                             | 1.75                                         |
-| Txs 6.5-7m   | 8         | 5                    | 37.5                             | 1.65.                                        |
-| Txs 6-6.5m   | 10        |                      |                                  |                                              |
+| Txs 6.5-7m   | 8         | 5                    | 37.5                             | 1.65                                         |
+| Txs 6-6.5m   | 10        | 6.3                  | 37                               | 1.88                                         |
 | Txs 5.5-6m   | 11        |                      |                                  |                                              |
 | Txs 5-5.5m   | 9.4       |                      |                                  |                                              |
 | Txs 4.5-5m   | 11        |                      |                                  |                                              |
