@@ -90,7 +90,7 @@ The following table presents the results of experiments with the code in `cmd/ha
 | Txs 5-5.5m   | 9.4       | 6.1                  | 35.1                             | 1.49                                         |
 | Txs 4.5-5m   | 11        | 7.2                  | 34.5                             | 1.37                                         |
 | Txs 4-4.5m   | 6.5       | 4.3                  | 33.8                             | 1.45                                         |
-| Txs 3.5-4m   | 2.3       |                      |                                  |                                              |
+| Txs 3.5-4m   | 2.3       | 1.5                  | 34.7                             | 1.09                                         |
 | Txs 3-3.5m   | 669 MiB   |                      |                                  |                                              |
 | Txs 2.5-3m   | 467 MiB   |                      |                                  |                                              |
 | Txs 2-2.5m   | 610 MiB   |                      |                                  |                                              |
