@@ -32,9 +32,12 @@ Starting from the release which is currently planned for the 4th of November 202
 we will stop active development of Erigon version 1 and will only add:
 
 - bug fixes
-- missing features (mostly RPC requests)
+- missing features (mostly for RPC requests)
 - parameter changes for "skip analysis" optimisation
 - updates for pre-verified block hashes for mainnet and Ropsten
+
+Importantly, we will not try to optimise code unless there is a serious performance issue, and focus instead
+on stability.
 
 We will use `stable` branch (this is where we are currently performing alpha releases from) for Erigon 1 beta.
 Active development of Erigon 2 will continue on `devel` branch. At some point, we will decide to transition
