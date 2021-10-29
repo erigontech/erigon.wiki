@@ -45,7 +45,7 @@ data model as quickly as possible. We will create a stable branch for Erigon 2 a
 # What is planned for Erigon 2?
 
 First of all, the separable consensus engine component, as an unfinished task from Erigon 1, but still very
-system for further development of Erigon ecosystem.
+important for further development of Erigon ecosystem.
 
 Secondly, state sync. This is something we wanted to introduce in Erigon 1, but it turned out to be quite
 challenging without major redesign of the data model, and so was never finished. State sync is the mechanism
@@ -53,5 +53,30 @@ for bootstrapping the node without requiring to replay all the blocks and transa
 (which is the only way to bootstrap Erigon version one). We believe that this is probably the most important
 drawback of Erigon 1. This work is also laying one of the "foundation stones" for our collaboration with
 Starknet on Fermion project. Some initial design documentation can be found on a Wiki page here: https://github.com/ledgerwatch/erigon/wiki/State-sync-design
+
+Another important improvement for which we need a drastic rework of the data model is the increased granularity
+of our indices (from one item in the index for block to one item per transaction). We are still setting up
+computational experiments to see if this could be done without increasing the disk footprint. If this is possible
+(which is likely), performance of most trace queries and search queries can be improved a lot, especially for the
+part of the blockchain where the blocks are large. This should be beneficial for data intensive projects
+building directly on top of Erigon (e.g. Otterscan, TrueBlocks). Perhaps it will also allow us to have
+reasonable performance for re-generation of transaction receipts on the fly (this is already possible in Erigon 1,
+but is at least 10x slower than reading from stored receipts - stored receipts are quite large unfortunately). 
+
+We are already conducting experiments of reorganising the way Erigon 2 will store block bodies (transaction
+payloads mostly) outside of the main database. This is somewhat similar to "freezer" in Geth, but with larger files,
+making it more suitable for sharing via content delivery networks (like BitTorrent).
+
+There might potentially be more things, but they might not fit into Erigon 2 scope, which is already quite big.
+
+# What about The Merge?
+
+Will Erigon 1 support The Merge? Probably. Once Erigon 1 beta program starts, we will develop support for The Merge
+in `devel`, as a part of Erigon 2. It is likely that we will need to backport it to Erigon 1 once it works well
+enough, to make Erigon 2 timeline more flexible. But it will depend on how well Erigon 2 research and development
+comes along.
+
+
+
 
 
