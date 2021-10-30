@@ -102,4 +102,5 @@ Nominally, mining works in Erigon 1 with the option `--mine`. However, we did no
 not yet launch a mining test net as we planned. Therefore, we would like to invite miners who would like to test Erigon and give us
 feedback, to go ahead. Fixes to mining functionality will be considered important enough to be fixed in Erigon 1 beta.
 
-
+Are there any advantages in using Erigon instead of other implementations for mining? We do not know yet for sure because
+we did not test it ourselves.
