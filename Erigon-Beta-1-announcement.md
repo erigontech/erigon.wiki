@@ -96,5 +96,10 @@ Also, with the beta is should be easier for you as a user to make your own judge
 use case, because we will not be "pulling rug" out of your system by putting lots of changes every week and risking a regression
 or database corruption.
 
+# What about mining?
+
+Nominally, mining works in Erigon 1 with the option `--mine`. However, we did not give it enough testing ourselves and we did
+not yet launch a mining test net as we planned. Therefore, we would like to invite miners who would like to test Erigon and give us
+feedback, to go ahead. Fixes to mining functionality will be considered important enough to be fixed in Erigon 1 beta.
 
 
