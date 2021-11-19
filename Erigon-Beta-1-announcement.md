@@ -47,8 +47,15 @@ data model as quickly as possible. We will create a stable branch for Erigon 2 a
 
 # What is planned for Erigon 2?
 
-First of all, the separable consensus engine component, as an unfinished task from Erigon 1, but still very
-important for further development of Erigon ecosystem.
+Initially, the separable consensus engine component, as an unfinished task from Erigon 1, has been added to the scope
+of Erigon 2. However, since then we have reviewed it and decided to remove this from the scope. The reasoning
+is as follows. The Merge will most likely lead to removal of the support for PoW and PoA algorithms from
+major Ethereum implementation. We expect the PoW testnets to be sun-set, followed by PoA testnets, and replaced
+by PoS testnet. Initially, Proof of Authority testnets were introduced to solve the problem of PoW testnet Ropsten
+being too vulnerable to frivolous mining attacks causing frequent disruptions. But if we have robust Proof Of Stake
+implementations available, there is not much point maintaining Proof Of Authority testnets any longer. They
+can be sun-set and replaced by PoS testnets. Therefore, we will stop working on consensus separation for now,
+and review this some time after The Merge.
 
 Secondly, state sync. This is something we wanted to introduce in Erigon 1, but it turned out to be quite
 challenging without major redesign of the data model, and so was never finished. State sync is the mechanism
