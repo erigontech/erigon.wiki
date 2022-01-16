@@ -61,3 +61,12 @@ Files in the `aggregator` directory are of the following three types:
 
 Files in `statedb` directory contain MDBX database that is used for storing recent state (recent 90k + 4096 blocks). The recent state is getting pruned on each aggregation, and that keep the State DB size quite low.
 
+# Command line options
+
+Currently, apart from `--block` option that allows resuming the prototype run after a graceful interruption, there are following additional options:
+
+## Frequency of commitment calculation
+Option `--commfreq` has default value 256. It means that instead of calculating commitment (currently the root hash of a Patricia Merkle Tree over the state) happens after blocks whose numbers are multiple of 256. Calculated commitment is compared to what is stored in the corresponding block header. Setting `--commfreq 1` means calculating and checking commitment after every block, which has the highest performance overhead, but provides more thorough checking of the commitment calculation algorithm and code (which is still experimental and is not used anywhere except for this prototype). Setting it higher values (maximum is 4096, because otherwise it would interfere with producing commitment data files) reduces the performance overhead, allowing the prototype to run faster.
+
+## Producing change sets
+Option `--changesets` is designed to turn on the generation of change sets with the granularity of a single transaction (as opposed to the granularity of a block, as in Erigon beta). This is not yet functional, and subject to further active development and changes. Also, this setting has to enable writing the before value change files.
