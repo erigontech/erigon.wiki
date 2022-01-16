@@ -73,3 +73,18 @@ Option `--commfreq` has default value 256. It means that instead of calculating 
 
 ## Producing change sets
 Option `--changesets` is designed to turn on the generation of change sets with the granularity of a single transaction (as opposed to the granularity of a block, as in Erigon beta). This is not yet functional, and subject to further active development and changes. Also, this setting has to enable writing the before value change files.
+
+## Profiling the prototype
+When option `--pprof` is used, the prototype starts up a Web server with standard Golang pprof capabilities. It prints out following:
+
+```
+INFO[01-16|21:49:04.253] Starting pprof server                    cpu="go tool pprof -lines -http=: http://127.0.0.1:6060/debug/pprof/profile?seconds=20" heap="go tool pprof -lines -http=: http://127.0.0.1:6060/debug/pprof/heap"
+```
+
+Accordingly, one can generate a CPU profile by running `go tool pprof` in a different console like so (to capture 2 minutes worth of CPU profiling:
+
+```
+% go tool pprof "http://127.0.0.1:6060/debug/pprof/profile?seconds=120"
+Fetching profile over HTTP from http://127.0.0.1:6060/debug/pprof/profile?seconds=120
+```
+
