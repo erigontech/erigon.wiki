@@ -90,3 +90,8 @@ Fetching profile over HTTP from http://127.0.0.1:6060/debug/pprof/profile?second
 
 When profile comes back, one can use `png` command in the `pprof` console to generate a picture that may look like this:
 ![](https://github.com/ledgerwatch/erigon/blob/devel/docs/erigon2_profile.png)
+
+# Some ideas for next steps
+
+Currently, `recsplit.Index` type has a function `Lookup` that allows computing the enumeration of a given key in the corresponding perfect hash table. Internally, this function uses `hasher` member field to compute murmur 3 hash of the key to determine its bucket and fingerprint. The usage of `hasher` member field makes `Lookup` function not thread safe, therefore `recsplit.Index` cannot be safely used from multiple go-routines. Proposed solution is to create `IndexReader` type that would encapsulate the `hasher` instead. Multiple `IndexReader`s will be able to lookup from the same `Index` instance. We cannot really have multiple `recsplit.Index` instances for the same index file, because it is memory mapped.
+
