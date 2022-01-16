@@ -93,5 +93,9 @@ When profile comes back, one can use `png` command in the `pprof` console to gen
 
 # Some ideas for next steps
 
+## Thread safe access to index files
+
 Currently, `recsplit.Index` type has a function `Lookup` that allows computing the enumeration of a given key in the corresponding perfect hash table. Internally, this function uses `hasher` member field to compute murmur 3 hash of the key to determine its bucket and fingerprint. The usage of `hasher` member field makes `Lookup` function not thread safe, therefore `recsplit.Index` cannot be safely used from multiple go-routines. Proposed solution is to create `IndexReader` type that would encapsulate the `hasher` instead. Multiple `IndexReader`s will be able to lookup from the same `Index` instance. We cannot really have multiple `recsplit.Index` instances for the same index file, because it is memory mapped.
 
+## Background aggregation
+Once index files can be used concurrently from multiple go-routines, the aggregation process can be off-loaded to a separate go-routine, so that the block/transaction replay can proceed while the aggregation of change files into data files, as well as the aggregation of data files is happening on the background. This is also how it would work in production - background aggregation should not have big impact on the performance of on-line block processing.
