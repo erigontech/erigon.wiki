@@ -88,3 +88,5 @@ Accordingly, one can generate a CPU profile by running `go tool pprof` in a diff
 Fetching profile over HTTP from http://127.0.0.1:6060/debug/pprof/profile?seconds=120
 ```
 
+When profile comes back, one can use `png` command in the `pprof` console to generate a picture that may look like this:
+![](https://github.com/ledgerwatch/erigon/blob/devel/docs/erigon2-profile.png)
