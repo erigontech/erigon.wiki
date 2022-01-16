@@ -61,6 +61,9 @@ Files in the `aggregator` directory are of the following three types:
 
 Files in `statedb` directory contain MDBX database that is used for storing recent state (recent 90k + 4096 blocks). The recent state is getting pruned on each aggregation, and that keep the State DB size quite low.
 
+## Deleting prototype files
+When the prototype is launched without `--block` command line option, it removes all the files from the `aggregator` and `statedb` directories. This is to make iterating over changing data formats more convenient, but needs to be taken into account to not accidentally remove the results of a long run.
+
 # Command line options
 
 Currently, apart from `--block` option that allows resuming the prototype run after a graceful interruption, there are following additional options:
