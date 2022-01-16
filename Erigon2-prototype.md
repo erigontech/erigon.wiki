@@ -20,7 +20,7 @@ INFO[01-16|20:12:17.233] Processed                                blocks=137000
 INFO[01-16|20:12:17.561] Processed                                blocks=138000
 ```
 
-It is possible to interrupt the prototype by pressing `Ctrl-C` on the console, or sending `SIGTERM` (-15) signal to a process on Unix. When this interruption happens, informations similar to the following is printed:
+It is possible to interrupt the prototype by pressing `Ctrl-C` on the console, or sending `SIGTERM` (-15) signal to the process on Unix. When this interruption happens, informations similar to the following is printed:
 
 ```
 INFO[01-16|20:28:21.169] Processed                                blocks=956000
