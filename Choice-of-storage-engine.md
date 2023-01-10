@@ -1,4 +1,4 @@
-We often get asked why we opted for our current storage engine, [MDBX](https://github.com/erthink/libmdbx).
+We often get asked why we opted for our current storage engine, [MDBX](https://gitflic.ru/project/erthink/libmdbx/).
 
 # Why not LevelDB / RocksDB?
 
