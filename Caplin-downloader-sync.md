@@ -11,7 +11,7 @@
 1. Pushes all the headers and bodies through the `execution.proto` GRPC API to erigon EL.
 1. The EL headers/bodies downloader stages act as a passive intake inserting headers/bodies into the db.
 
-## Capling sync v1
+## Caplin sync v1
 
 TODO: describe what happens after the last checkpoint for the last 96 blocks
 
