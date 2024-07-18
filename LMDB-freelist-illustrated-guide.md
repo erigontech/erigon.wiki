@@ -1,5 +1,5 @@
 ### How to regenerate illustrations
-Illustrations used in this guide are auto-generated from the actual LMDB databases created by some test code. Therefore, they reflect the behaviour of the actual LMDB code currently embedded into `turbo-geth` via `lmdb-go` repository here: https://github.com/ledgerwatch/lmdb-go. To understand which illustration is which, this guide will give its name, and will also show the test code that generates the database for each illustration. The illustrations can be reproduced by running:
+Illustrations used in this guide are auto-generated from the actual LMDB databases created by some test code. Therefore, they reflect the behaviour of the actual LMDB code currently embedded into `turbo-geth` via `lmdb-go` repository here: https://github.com/erigontech/mdbx-go. To understand which illustration is which, this guide will give its name, and will also show the test code that generates the database for each illustration. The illustrations can be reproduced by running:
 ```
 make hack
 ./build/bin/hack --action defrag
@@ -510,6 +510,6 @@ And below are the sequence of the pictures that are similar to the sequence of p
 ![vis16_7](https://github.com/erigontech/erigon/blob/main/docs/lmdb/vis16_7.png)
 
 **AFTER `change3` V**
-![vis16_8](https://github.com/ledgerwatch/erigon/blob/devel/docs/lmdb/vis16_8.png)
+![vis16_8](https://github.com/erigontech/erigon/blob/main/docs/lmdb/vis16_8.png)
 
 The difference between these pictures and the ones in the previous example is the growing freelists. The reader was connected after `change1`, and that reader's transaction ID was `1000003` (the transaction ID of a connecting reader is the same as the transaction ID of the last committed transaction at the moment of connection). The transaction that committed `change1` was `1000003`, we can see this on the second picture. Due to the presence of the reader with Tx ID `1000003`, no freelist associated with transaction IDs higher than that, could be recycled, until the reader disconnects. But note that the freelist associated with the Tx ID `1000003` itself, can be recycled. This is the change from the original version of LMDB, in which that freelist would also be untouched. We produced this illustration and also extra tests to convince ourselves that this modification indeed makes sense and is safe.
