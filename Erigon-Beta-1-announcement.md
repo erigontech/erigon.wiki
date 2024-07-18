@@ -6,7 +6,7 @@ We are very grateful to all the people who decided to give Erigon a try, and sha
 
 # Criteria for transitioning from Alpha to Beta
 At some point through the alpha program, we set out criteria for our transition to beta stage, where active development of the
-first version will mostly stop, and only bug fixes and critical features would be added. These were the criteria (https://github.com/ledgerwatch/erigon/wiki/Criteria-for-transitioning-from-Alpha-to-Beta):
+first version will mostly stop, and only bug fixes and critical features would be added. These were the criteria (https://github.com/erigontech/erigon/wiki/Criteria-for-transitioning-from-Alpha-to-Beta):
 1. Separable p2p sentry component and the new algorithm for downloading block headers and block bodies, more aligned with the
 "staged sync" architecture than pre-existing algorithms.
 2. Migration of the backend database from LMDB to MDBX, for more flexible API and better diagnostics.
