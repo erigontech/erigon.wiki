@@ -14,11 +14,11 @@ bytes to the other end).
 ## High-level idea about header download
 Header downloader process (represented by the type `headerdownload.HeaderDownload`) maintains data structure containing the collection of "chain bundles". Each chain bundle consists of one anchor and some chain links. Each link corresponds to a block header. Links are connected to each other by `ParentHash` fields. If `ParentHash` of some links do not point to another link in the same bundle, they all must point to the anchor of this bundle. Here is graphic representation of chain bundle:
 
-![Chain bundle 1](https://github.com/ledgerwatch/erigon/blob/devel/docs/programmers_guide/chain-bundle-1.png)
+![Chain bundle 1](https://github.com/erigontech/erigon/blob/main/docs/programmers_guide/chain-bundle-1.png)
 
 And this is an example of multiple links pointing to the same anchor:
 
-![Chain bundle 2](https://github.com/ledgerwatch/erigon/blob/devel/docs/programmers_guide/chain-bundle-2.png)
+![Chain bundle 2](https://github.com/erigontech/erigon/blob/main/docs/programmers_guide/chain-bundle-2.png)
 
 As Header downloader process generates messages to be sent to other network peers, and as it receives messages from the peers, it
 keeps updating its collection of chain bundle. In many cases, new messages from other peers contain more block headers, and
@@ -28,11 +28,11 @@ As the name of the function suggests, it processes "chain segments" that are rec
 
 Chain segments are simply sequences of headers connected to one another, without any branching. For example, this is a chain segment:
 
-![Chain segment](https://github.com/ledgerwatch/erigon/blob/devel/docs/programmers_guide/chain-segment.png)
+![Chain segment](https://github.com/erigontech/erigon/blob/main/docs/programmers_guide/chain-segment.png)
 
 But this is not:
 
-![Not chain segment](https://github.com/ledgerwatch/erigon/blob/devel/docs/programmers_guide/not-chain-segment.png)
+![Not chain segment](https://github.com/erigontech/erigon/blob/main/docs/programmers_guide/not-chain-segment.png)
 
 All the messages containing groups of headers are first split into segments before they are passed to the `ProcessSegment` function.
 This makes processing algorithms simpler than they would have been if branching bundles needed to be considered.
@@ -92,7 +92,7 @@ be re-downloaded again.
 The idea about keeping "younger" persisted links and "older" non-persisted links is based on the observation that most processing
 is happening on the "boundary" between persisted and non-persisted chains.
 
-![Chain link persisted](https://github.com/ledgerwatch/erigon/blob/devel/docs/programmers_guide/chain-links-persistent.png)
+![Chain link persisted](https://github.com/erigontech/erigon/blob/main/docs/programmers_guide/chain-links-persistent.png)
 
 ## How new headers are queried from the peers?
 
@@ -114,7 +114,7 @@ extended yet). Also, if an anchor gets certain number of extension requests issu
 that anchor gets invalidated, and all its descendants get deleted from consideration (`invalidateAnchor` function). This would happen
 if anchor was "fake", i.e. it corresponds to a header without existing ancestors.
 
-![Header requests](https://github.com/ledgerwatch/erigon/blob/devel/docs/programmers_guide/header-requests.png)
+![Header requests](https://github.com/erigontech/erigon/blob/main/docs/programmers_guide/header-requests.png)
 
 The picture above illustrates (in a simplified manner) how the two types of queries work together. Time line is from left to right,
 block heights increase from bottom to top. We start with some persisted headers (in light blue). Then, a skeleton request is issued
@@ -148,7 +148,7 @@ of headers and return a collection of chain segments in a specific order. This o
 in the segment. If we attach segments in such order, we guarantee that we will reconstruct the entire chain bundle, if the message
 prior to the splitting was a bundle, as demonstrated on the following illustration.
 
-![Split into segments](https://github.com/ledgerwatch/erigon/blob/devel/docs/programmers_guide/split-into-segments.png)
+![Split into segments](https://github.com/erigontech/erigon/blob/main/docs/programmers_guide/split-into-segments.png)
 
 The illustration above also demonstrates that there may be many possible ways to split a chain bundle into segments. The function
 `SplitIntoSegments` implements just one possibility, where the split in done in perhaps more segments that is strictly necessary,
@@ -159,7 +159,7 @@ in the `turbo/stages/headerdownload/header_algos.go` file. This function starts 
 segment to an existing link, or an existing anchor, or both. This is the job of functions `findLink` and `findAnchor`.
 Function `findLink` is trying, using the `links` mapping, to find the highest existing link that the new segment can be attached to.
 
-![Find link](https://github.com/ledgerwatch/erigon/blob/devel/docs/programmers_guide/find-link.png)
+![Find link](https://github.com/erigontech/erigon/blob/main/docs/programmers_guide/find-link.png)
 
 In the illustration above, it is assumed that the chain links marked by the same letters, for example, `F` and `G`, are identical,
 and they have the same hash, and they can be found using `links` mapping by that hash. The illustration also demonstrates that it is
@@ -170,7 +170,7 @@ chain bundle, because `F` and `G` headers are already present.
 Function `findAnchor` tries to finds (using `anchors` mapping) the lowest link the in the new segment that can be attached to an
 existing anchor.
 
-![Find anchor](https://github.com/ledgerwatch/erigon/blob/devel/docs/programmers_guide/find-anchor.png)
+![Find anchor](https://github.com/erigontech/erigon/blob/main/docs/programmers_guide/find-anchor.png)
 
 While `findLink` function finds the highest matching links in the existing bundles (via `links` mapping) and the new segment, the
 `findAnchor` function finds a pair `(anchor; link)` where anchor's hash is equal to the links's header's hash.
@@ -179,7 +179,7 @@ Looking at the `ProgressSegment` function further, it can be seen that, dependin
 return, there can be 6 cases, called `connect`, `extendDown` (handles two cases), `extendUp`, and `newAnchor` (also handles two cases). These cases are shown schematically on
 the following illustration:
 
-![Process segment table](https://github.com/ledgerwatch/erigon/blob/devel/docs/programmers_guide/process-segement-table.png)
+![Process segment table](https://github.com/erigontech/erigon/blob/main/docs/programmers_guide/process-segement-table.png)
 
 Note that the illustration assumes that the new chain segment is already "trimmed" correctly (meaning that the headers already
 present are detected and removed) before applying one of these 4 functions. Such trimming is performed based on the second
@@ -233,7 +233,7 @@ with the highest block height serve as initiators for further insertions. Since 
 and non-persisted ones have their `persisted` flag off, the boundary between the values of this flag is used to determine when more
 insertion into the database should occur.
 
-![Insert list](https://github.com/ledgerwatch/erigon/blob/devel/docs/programmers_guide/insert-list.png)
+![Insert list](https://github.com/erigontech/erigon/blob/main/docs/programmers_guide/insert-list.png)
 
 As shown in the illustration above, the chain links "eligible" for insertion are detected and added to the `insertList`, which is
 a member field of the header download process object. How does this detection happen? One way would be to somehow keep the record
@@ -280,7 +280,7 @@ With the separation of Consensus Engine, this will need to change. Instead of re
 process will need to (asynchronously) ask the Consensus Engine to compare the existing "best header" with the new header to see if the new
 one is better than the "best". Most likely it will lead to further decomposition of the `FeedHeader` function.
 
-![Best header](https://github.com/ledgerwatch/erigon/blob/devel/docs/programmers_guide/best-header.png)
+![Best header](https://github.com/erigontech/erigon/blob/main/docs/programmers_guide/best-header.png)
 
 In the case if the new header is to become the best header, and important thing to calculate is so-called `forkingPoint`. On the illustration
 above, two cases of replacing of the best header are shown. The first is a trivial one, when the chain simply grows, and in this case
