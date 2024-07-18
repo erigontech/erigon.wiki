@@ -4,7 +4,7 @@ The main challenge and dilemma of the state sync is as follows. On one hand, in 
 
 To address this dilemma, we suggest a decomposition of the state into multiple parts. These parts are on the spectrum  - some being very static and therefore more efficient to replicate, others - dynamic (and harder to replicate) but relatively small. We can achieve this decomposition because we assume that only a small portion of the state actually changes at every update, and there is always large portion which does not.
 
-![](https://github.com/ledgerwatch/erigon/blob/devel/docs/state_composition.png)
+![](https://github.com/erigontech/erigon/blob/main/docs/state_composition.png)
 
 ## Building blocks
 
@@ -39,20 +39,20 @@ To address the second observation first, we can try to compress keys and values 
 
 To address the first observation, we can combine in the "index" the requirement to point to starting position of a required key, with the requirement of finding the position in the index corresponding to a key, efficiently (more efficiently than in a case of a tree). Here we will be utilising a minimal perfect hash function, which is a function that would (only for the set of keys in  that given file), compute the position in the index. It is called "minimal perfect" hash function because it does not have collisions and is therefore a bijection.
 
-![](https://github.com/ledgerwatch/erigon/blob/devel/docs/regular-hash.png)
+![](https://github.com/erigontech/erigon/blob/main/docs/regular-hash.png)
 
 Above there is a schematic representation of a regular hash table, where the size of the table is usually larger than the number of keys, and occasional collisions need to be dealt with. If there is a guarantee that there is no collision, we have perfect hash function:
 
-![](https://github.com/ledgerwatch/erigon/blob/devel/docs/perfect-hash.png)
+![](https://github.com/erigontech/erigon/blob/main/docs/perfect-hash.png)
 
 And finally, if the size of the table is the same as the number of keys, we have minimal perfect hash table:
 
-![](https://github.com/ledgerwatch/erigon/blob/devel/docs/minimal-perfect.png)
+![](https://github.com/erigontech/erigon/blob/main/docs/minimal-perfect.png)
 
 For the minimal perfect hashing we use implementation in Golang that has been adopted from the implementation described in this paper:
 [Recsplit: Minimal perfect hashing via recursive splitting](https://arxiv.org/pdf/1910.06416.pdf)
 
-The implementation is currently here: https://github.com/ledgerwatch/erigon-lib/blob/main/recsplit/recsplit.go
+The implementation is currently here: https://github.com/erigontech/erigon/blob/main/erigon-lib/recsplit/recsplit.go
 
 ## Some data from compression (state and transactions)
 
