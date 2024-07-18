@@ -25,7 +25,7 @@ Another requirement that we imposed on ourselves for the transition to beta vers
 regression testing of the JSON RPC API, something that most users of Erigon rely on. We are pleased to announce that some
 initial ground work has been done and we have set up QA (Quality Assurance) server, which will become part of our toolbox
 for better release engineering. Current version can be seen on https://erigon.dev and the repository linked to it is
-https://github.com/ledgerwatch/rpctests. We will continue to build up the QA server as a part of Erigon beta one program.
+https://github.com/erigontech/rpctests. We will continue to build up the QA server as a part of Erigon beta one program.
 
 # What is Beta program exactly?
 Starting from the release which is currently planned for the 4th of November 2021 (which will be the first beta release),
