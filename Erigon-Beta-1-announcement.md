@@ -86,28 +86,3 @@ in `devel`, as a part of Erigon 2. It is likely that we will need to backport it
 enough, to make Erigon 2 timeline more flexible. But it will depend on how well Erigon 2 research and development
 comes along.
 
-# Is Erigon 1 safe to use (for example with Beacon chain validator)?
-
-There are some users that successfully use Erigon with a Beacon chain validator. But there has been issues in the past, most
-of them introduced by new changes in the alpha version. Sometimes fixes were easy, sometimes it required a full resync
-(which is luckily not so burdensome compared to other archive node installations).
-The idea behind Erigon 1 beta is that over time we can be more confident that there are no serious issues.
-Beta does not mean it is very solid already, but it means it will start solidifying instead of being quite "liquid" in alpha.
-We will make a separate judgement on when to remove "beta", this will be based on our perception of how many
-issues are still happening. It will also depend on how well our QA process development is going.
-
-Beta is also for us, developers of Erigon, to have a bit of breathing space and go "crazy" for a bit on the second version,
-without fear of breaking users's installations.
-
-Also, with the beta is should be easier for you as a user to make your own judgement on whether this is "safe enough" for your
-use case, because we will not be "pulling rug" out of your system by putting lots of changes every week and risking a regression
-or database corruption.
-
-# What about mining?
-
-Nominally, mining works in Erigon 1 with the option `--mine`. However, we did not give it enough testing ourselves and we did
-not yet launch a mining test net as we planned. Therefore, we would like to invite miners who would like to test Erigon and give us
-feedback, to go ahead. Fixes to mining functionality will be considered important enough to be fixed in Erigon 1 beta.
-
-Are there any advantages in using Erigon instead of other implementations for mining? We do not know yet for sure because
-we did not test it ourselves.
