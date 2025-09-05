@@ -121,4 +121,4 @@ In order for Erigon to reaccess the block bodies, it decompresses them and RLP-d
 
 ## More information
 
-See [here](https://github.com/erigontech/erigon/blob/main/execution/stagedsync/README.md).
+See also [here](https://github.com/erigontech/erigon/blob/main/execution/stagedsync/README.md) and [here](https://github.com/erigontech/erigon/blob/release/2.60/eth/stagedsync/README.md).
