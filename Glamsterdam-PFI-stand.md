@@ -135,7 +135,7 @@ If precision improvement is nevertheless deemed material for better EVM performa
 ❓
 
 ### EIP-8058: Contract Bytecode Deduplication Discount
-❌: "Currently, deploying duplicate bytecode costs the same as deploying new bytecode, even though execution clients don’t store duplicated code in their databases. When the same bytecode is deployed multiple times, clients store only one copy and have multiple accounts point to the same code hash." -> This is not true for Erigon afaik.
+❌ "Currently, deploying duplicate bytecode costs the same as deploying new bytecode, even though execution clients don’t store duplicated code in their databases. When the same bytecode is deployed multiple times, clients store only one copy and have multiple accounts point to the same code hash." -> This is not true for Erigon afaik.
 
 ### EIP-8061: Increase churn limits
 ❓
