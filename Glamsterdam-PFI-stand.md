@@ -105,7 +105,7 @@ I'd suggest instead to concentrate on bumping the price of the most underpriced 
 ❌ Not necessarily against it per se, but it's a massive change and won't fit into Glamsterdam (i.e. it's a headliner size).
 
 ### EIP-8024: Backward compatible SWAPN, DUPN, EXCHANGE
-❓ Generally, good feature for EVM devex. But this will heavily affect jumpdest analysis performance. Better to fix it with the PUSH trick.
+❓ Generally, good feature for EVM devex, but not very happy about sophisticated decoding.
 
 ### EIP-8030: P256 transaction support
 ❌ Quantum computers are still far away from breaking ECC signatures.
