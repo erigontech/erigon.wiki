@@ -25,7 +25,7 @@ Should be done as part of a stateless headliner.
 ### EIP-7667: Raise gas costs of hash functions
 ❌ zkEVM is a very fast-moving target.
 We should wait until it matures a bit more and we have a zkEVM headliner.
-Seems like the new pricing is based on ZK proving cost instead of CPU cost. It might be premature to change the semantics of gas pricing to fit zk costs (which could vary over time by the way). Hash functions are ubiquitous in a variety of contexts, and discouraging their use via gas price increase is not conducive to scaling.
+It might be premature to change the semantics of gas pricing to fit zk costs (which could vary over time by the way). Hash functions are ubiquitous in a variety of contexts, and discouraging their use via gas price increase is not conducive to scaling.
 
 ### EIP-7668: Remove bloom filters
 ✅ Removal of an almost unused feature. Will reduce block sizes.
