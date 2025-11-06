@@ -28,8 +28,7 @@ We should wait until it matures a bit more and we have a zkEVM headliner.
 It might be premature to change the semantics of gas pricing to fit zk costs (which could vary over time by the way). Hash functions are ubiquitous in a variety of contexts, and discouraging their use via gas price increase is not conducive to scaling.
 
 ### EIP-7668: Remove bloom filters
-✅ Removal of an almost unused feature. Will reduce block sizes.
-Will reduce complexity of protocol.
+✅ Removal of an almost unused feature. Will reduce block sizes and protocol complexity.
 
 ### [EIP-7686](https://eips.ethereum.org/EIPS/eip-7686): Linear EVM memory limits
 ✅ Makes EVM more zk-friendly without any dramatic implications.
